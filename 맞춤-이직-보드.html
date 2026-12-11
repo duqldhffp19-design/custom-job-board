@@ -1,0 +1,2266 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>맞춤 이직 보드</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    color-scheme:dark;
+    --bg:#0F172A;
+    --bg2:#162136;
+    --card:#1C2A45;
+    --card2:#243354;
+    --ink:#F8FAFC;
+    --ink2:#CBD5E1;
+    --ink3:#94A3B8;
+    --line:#2B3A57;
+    --line2:#3D5075;
+    --btn:#FFFFFF;
+    --btn-ink:#0F172A;
+    --sky:#93C5FD;
+    --sky2:#BAE6FD;
+    --skyS:#38BDF8;
+    --tint:rgba(147,197,253,.14);
+    --tint2:rgba(147,197,253,.30);
+    --hl:rgba(56,189,248,.40);
+    /* 스크립트가 인라인으로 쓰는 이름 — 새 팔레트로 이어 받는다 (강점=연하늘, 함정=실버) */
+    --teal:#BAE6FD;
+    --teal-bg:rgba(147,197,253,.22);
+    --or:#CBD5E1;
+    --or-bg:rgba(203,213,225,.18);
+    --r:12px;
+  }
+  html{-webkit-text-size-adjust:100%;background-color:var(--bg)}
+  body{
+    margin:0;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(120% 58% at 50% -6%, rgba(56,189,248,.10), rgba(15,23,42,0) 62%),
+      radial-gradient(rgba(203,213,225,.05) 1px, transparent 1px);
+    background-size:100% 520px,18px 18px;
+    background-repeat:no-repeat,repeat;
+    color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(147,197,253,.32);color:#FFFFFF}
+  b,strong{font-weight:700}
+  a{color:inherit}
+  .lab{font-family:'Barlow Condensed',Pretendard,sans-serif;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+
+  /* ── 머리 띠 ───────────────────────── */
+  body[data-screen="board"] .mast{display:none}
+  .mast{
+    background:linear-gradient(165deg,#1D2C4C 0%,#152040 52%,#0F172A 100%);
+    color:#FFFFFF;
+    padding:20px 18px 22px;
+    position:relative;overflow:hidden;
+    border-bottom:1px solid var(--line);
+  }
+  .mast::after{
+    content:"";position:absolute;right:-46px;top:-46px;width:196px;height:196px;
+    border:1px solid rgba(147,197,253,.28);border-radius:50%;
+  }
+  .mast::before{
+    content:"";position:absolute;right:18px;top:64px;width:118px;height:118px;
+    border:1px solid rgba(147,197,253,.14);border-radius:50%;
+  }
+  .mast-in{max-width:1040px;margin:0 auto;position:relative;z-index:1}
+  .mast .lab{font-size:11px;color:var(--sky);letter-spacing:.14em}
+  .mast h1{
+    font-family:'Black Han Sans',Pretendard,sans-serif;font-weight:400;
+    font-size:27px;line-height:1.2;margin:9px 0 0;letter-spacing:-.01em;color:#FFFFFF;
+  }
+  .mast h1 em{font-style:normal;color:var(--sky2)}
+  .mast .swipe{
+    display:inline-block;
+    background:linear-gradient(transparent 86%, rgba(56,189,248,.55) 86%);
+    padding:0 1px;
+  }
+  .mast p{margin:10px 0 0;font-size:12.5px;color:var(--ink2);max-width:34em;line-height:1.65}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .tags span{
+    font-size:11px;padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(147,197,253,.34);color:var(--sky2);
+    background:rgba(147,197,253,.07);
+  }
+
+  /* ── 공통 ─────────────────────────── */
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px calc(46px + env(safe-area-inset-bottom))}
+  @media (min-width:920px){
+    .wrap{max-width:1040px;padding-left:22px;padding-right:22px}
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  }
+  .hint{font-size:12.5px;color:var(--ink2)}
+  .hint b{color:#FFFFFF}
+  .mini-hint{font-size:11.5px;color:var(--ink3);margin:6px 0 0;line-height:1.5}
+  .lrow{display:flex;gap:9px;margin-top:9px;font-size:12.5px;line-height:1.55}
+  .lrow:first-of-type{margin-top:0}
+  .lrow .lk{flex:none;width:62px;color:var(--ink3);font-size:11.5px;font-weight:700;padding-top:1px}
+  .lrow .lv{flex:1;min-width:0;color:var(--ink)}
+  .kchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .kchips span{font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--sky2);border:1px solid rgba(147,197,253,.24);font-weight:700}
+  .mark{background:linear-gradient(transparent 60%, var(--hl) 60%);padding:0 1px}
+
+  /* ── 온보딩 지원서 ─────────────────── */
+  .sheet{margin-top:-14px;position:relative;z-index:2;padding:20px 18px 18px}
+  @media (min-width:640px){.sheet{padding:26px 26px 24px;margin-top:-18px}}
+  .sheet-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .sheet-h h2{font-family:'Black Han Sans',Pretendard,sans-serif;font-weight:400;font-size:20px;margin:0;letter-spacing:-.005em;color:#FFFFFF}
+  .sheet-h span{font-size:11.5px;color:var(--ink3)}
+  .q-block{padding:15px 0 2px;border-top:1px solid var(--line);margin-top:16px}
+  .sheet-h + .q-block{border-top:0;margin-top:6px;padding-top:4px}
+  .q-lab{display:flex;align-items:baseline;gap:8px;margin-bottom:2px}
+  .q-no{font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:12px;letter-spacing:.1em;color:var(--sky);font-weight:600}
+  .q-t{font-weight:700;font-size:14.5px;color:#FFFFFF}
+  .q-r{font-size:11.5px;color:var(--ink3);font-weight:400}
+  .q-sub{font-size:12px;color:var(--ink2);margin:2px 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{
+    font:inherit;font-size:12.5px;line-height:1.35;
+    padding:8px 11px;border-radius:8px;cursor:pointer;
+    background:var(--card2);color:var(--ink);
+    border:1px solid var(--line2);
+    transition:background .12s, border-color .12s, transform .08s, color .12s;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{
+    background:var(--btn);border-color:var(--btn);color:var(--btn-ink);font-weight:700;
+  }
+  .chip.sm{font-size:12px;padding:7px 10px}
+  .row-in{display:flex;gap:7px;margin-top:9px}
+  input[type="text"],select{
+    font:inherit;font-size:13.5px;color:var(--ink);
+    background:var(--bg2);border:1px solid var(--line2);border-radius:9px;
+    padding:9px 11px;min-width:0;width:100%;
+    appearance:none;-webkit-appearance:none;
+  }
+  input[type="text"]::placeholder{color:var(--ink3);opacity:1}
+  select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);
+    background-position:calc(100% - 15px) 18px, calc(100% - 10px) 18px;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+    padding-right:30px;
+  }
+  input[type="text"]:focus,select:focus{outline:2px solid var(--sky);outline-offset:1px}
+  .add-btn{
+    font:inherit;font-size:13px;font-weight:700;white-space:nowrap;
+    padding:9px 14px;border-radius:9px;cursor:pointer;
+    background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);
+    flex:none;
+  }
+  .add-btn:active{filter:brightness(.94)}
+  .picked{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .picked:empty{display:none}
+  .tag-x{
+    font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;
+    padding:5px 8px 5px 10px;border-radius:999px;
+    background:var(--tint);color:var(--sky2);border:1px solid rgba(147,197,253,.52);font-weight:700;
+  }
+  .tag-x button{
+    font:inherit;font-size:14px;line-height:1;background:none;border:0;color:inherit;
+    cursor:pointer;padding:0 2px;
+  }
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:400px){.two{grid-template-columns:1fr}}
+  .field-lab{font-size:11.5px;color:var(--ink2);margin-bottom:5px;display:block}
+  .cta{
+    display:block;width:100%;margin-top:20px;
+    font:inherit;font-size:15px;font-weight:700;letter-spacing:-.01em;
+    padding:14px 16px;border-radius:10px;cursor:pointer;
+    background:var(--btn);color:var(--btn-ink);border:0;
+    box-shadow:0 12px 26px -16px rgba(2,6,23,.95);
+    transition:transform .08s, filter .12s;
+  }
+  .cta:active{transform:translateY(1px);filter:brightness(.94)}
+  .cta.big{font-size:16px}
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    padding:9px 14px calc(9px + env(safe-area-inset-bottom));
+    background:linear-gradient(to top, var(--bg) 58%, rgba(15,23,42,0));
+  }
+  .dock .cta{max-width:620px;margin:0 auto;display:block}
+  #screen-intro{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .warn{font-size:12.5px;color:var(--sky2);font-weight:700;margin:10px 0 0;min-height:0}
+  .warn:not(:empty){color:#FFFFFF;background:rgba(147,197,253,.12);border-left:3px solid var(--sky2);border-radius:0 8px 8px 0;padding:9px 11px}
+  .foot-note{font-size:11.5px;color:var(--ink3);margin:14px 0 0;line-height:1.55}
+
+  /* ── 보드 머리 ─────────────────────── */
+  .bhead{padding:2px 0 0}
+  .bhead-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bhead-lab{font-size:10.5px;color:var(--sky);letter-spacing:.14em;display:block;margin:0}
+  .bhead-t{
+    font-family:'Black Han Sans',Pretendard,sans-serif;font-weight:400;
+    font-size:22px;line-height:1.3;margin:4px 0 0;letter-spacing:-.01em;color:#FFFFFF;
+  }
+  .ghost{
+    font:inherit;font-size:12px;font-weight:600;
+    padding:6px 11px;border-radius:8px;cursor:pointer;
+    background:transparent;color:var(--ink2);border:1px solid var(--line2);
+    white-space:nowrap;font-family:inherit;
+  }
+  .ghost:active{background:var(--card2);color:#FFFFFF}
+  .prof{
+    display:flex;flex-wrap:nowrap;gap:5px;width:100%;overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;min-width:0;margin-top:11px;
+  }
+  .prof::-webkit-scrollbar{display:none}
+  .prof span{
+    flex:none;font-size:11px;padding:3px 9px;border-radius:999px;
+    background:var(--card);border:1px solid var(--line);color:var(--ink3);
+  }
+
+  /* ── 탭 ───────────────────────────── */
+  .tabs{
+    position:sticky;top:0;z-index:20;
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;
+    margin:14px -14px 0;padding:9px 14px;
+    background:var(--bg);border-bottom:1px solid var(--line);
+  }
+  @media (min-width:920px){
+    .tabs{margin:16px -22px 0;padding:10px 22px;grid-template-columns:repeat(2,minmax(0,240px))}
+  }
+  .tab{
+    font:inherit;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+    padding:9px 8px;border-radius:9px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--line2);color:var(--ink2);
+    transition:background .12s,color .12s,border-color .12s;
+  }
+  .tab[aria-selected="true"]{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+  .tab:active{transform:translateY(1px)}
+  .panel{padding-top:16px}
+  .panel[hidden]{display:none}
+
+  /* ── 포지셔닝 한 줄 ─────────────────── */
+  .posline{padding:13px 15px 14px;border-radius:var(--r);background:var(--card2);border:1px solid var(--line)}
+  .pos-k{font-size:10px;letter-spacing:.12em;color:var(--sky);display:block;margin:0 0 5px}
+  .pos-line{
+    font-family:'Black Han Sans',Pretendard,sans-serif;font-weight:400;
+    font-size:16.5px;line-height:1.45;margin:0;color:#FFFFFF;letter-spacing:-.01em;
+  }
+  .pos-line b{color:var(--sky2);font-weight:400}
+
+  /* ── 공고 채워달라 CTA ──────────────── */
+  .fillcta{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:9px;padding:13px 15px;border-radius:var(--r);text-decoration:none;
+    background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);
+  }
+  .fillcta:active{filter:brightness(.95)}
+  .fill-txt{min-width:0}
+  .fill-t{display:block;font-size:13.5px;font-weight:700;line-height:1.4;letter-spacing:-.01em}
+  .fill-s{display:block;font-size:11px;opacity:.62;margin-top:3px;line-height:1.45}
+  .fill-ar{font-size:17px;flex:none;line-height:1;opacity:.7}
+
+  /* ── 검색어 조합 (접힘) ─────────────── */
+  .searchbox{
+    margin-top:9px;border:1px solid var(--line);border-radius:var(--r);
+    background:var(--card);overflow:hidden;
+  }
+  .searchbox>summary{
+    list-style:none;cursor:pointer;padding:11px 15px;
+    display:flex;align-items:center;gap:8px;
+    font-size:12.5px;font-weight:700;color:var(--ink2);
+  }
+  .searchbox>summary::-webkit-details-marker{display:none}
+  .searchbox>summary::before{
+    content:"";width:6px;height:6px;border-radius:50%;background:var(--sky);flex:none;
+  }
+  .searchbox>summary::after{
+    content:"▾";margin-left:auto;font-size:11px;color:var(--ink3);transition:transform .15s;
+  }
+  .searchbox[open]>summary::after{transform:rotate(180deg)}
+  .searchbox[open]>summary{border-bottom:1px solid var(--line);color:#FFFFFF}
+  .searchbox-in{padding:13px 15px 14px}
+  .site-hint{margin:16px 0 0;line-height:1.6}
+
+  /* ── 사이트 블록 ───────────────────── */
+  .sites{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+  @media (min-width:880px){.sites{grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+  .site{
+    min-width:0;background:var(--card);border:1px solid var(--line);
+    border-left:3px solid var(--tone,#93C5FD);border-radius:var(--r);
+    overflow:hidden;
+  }
+  .site[data-site="saramin"]{--tone:#93C5FD}
+  .site[data-site="jobkorea"]{--tone:#BAE6FD}
+  .site[data-site="incruit"]{--tone:#CBD5E1}
+  .site[data-site="work24"]{--tone:#7DD3FC}
+  .site[data-site="wanted"]{--tone:#C7D2FE}
+  .site[data-site="albamon"]{--tone:#94A3B8}
+  .site-top{display:flex;align-items:center;gap:9px;padding:11px 13px 9px}
+  .site-name{
+    display:flex;align-items:baseline;gap:7px;min-width:0;
+    font-size:13.5px;font-weight:700;color:#FFFFFF;letter-spacing:-.01em;
+  }
+  .site-name .n{
+    font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:10.5px;
+    letter-spacing:.1em;color:var(--tone);font-weight:700;flex:none;
+  }
+  .done-btn{
+    margin-left:auto;flex:none;
+    font:inherit;font-family:inherit;font-size:11px;font-weight:700;
+    display:inline-flex;align-items:center;gap:4px;
+    padding:5px 10px;border-radius:999px;cursor:pointer;
+    background:transparent;color:var(--ink3);border:1px dashed var(--line2);
+  }
+  .done-btn::before{content:"✓";font-size:10px;opacity:0;line-height:1}
+  .done-btn:active{background:var(--card2)}
+  .site.on .done-btn{background:var(--btn);border:1px solid var(--btn);color:var(--btn-ink)}
+  .site.on .done-btn::before{opacity:1}
+  .site-body{padding:0 13px 12px}
+  .site-desc{font-size:11.5px;color:var(--ink2);margin:0 0 9px;line-height:1.55}
+  .home{font-size:11px;color:var(--sky);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .home:active{color:var(--sky2)}
+  .go-row{display:flex;flex-wrap:wrap;gap:5px}
+  .go{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:11.5px;font-weight:700;text-decoration:none;
+    padding:6px 10px;border-radius:7px;
+    background:var(--btn);color:var(--btn-ink);
+    border:1px solid var(--btn);
+  }
+  .go::after{content:"↗";font-size:10px;opacity:.6}
+  .go:active{filter:brightness(.93)}
+  .go[hidden]{display:none}
+  .go-empty{font-size:11.5px;color:var(--ink2);margin:7px 0 0}
+  .go-empty[hidden]{display:none}
+  .zone-note{
+    font-size:11px;color:var(--ink3);margin:10px 0 0;padding-top:9px;
+    border-top:1px dotted var(--line2);line-height:1.55;
+  }
+  .tips{margin:8px 0 0;padding:0;list-style:none}
+  .tips li{
+    font-size:11.5px;color:var(--ink2);line-height:1.55;
+    padding-left:11px;position:relative;margin-top:4px;
+  }
+  .tips li::before{content:"";position:absolute;left:1px;top:7px;width:4px;height:4px;border-radius:50%;background:var(--tone);opacity:.8}
+
+  /* ── 내가 적은 공고 카드 ────────────── */
+  .mine{display:grid;gap:7px;margin-top:10px}
+  .mine:empty{display:none}
+  .jcard{background:var(--card2);border:1px solid var(--line2);border-radius:9px;padding:9px 11px 10px;min-width:0}
+  .jcard.a{border-color:rgba(147,197,253,.55)}
+  .jc-top{display:flex;align-items:flex-start;gap:7px}
+  .jc-who{flex:1;min-width:0}
+  .jc-c{display:block;font-size:12.5px;font-weight:700;color:#FFFFFF;line-height:1.4;overflow-wrap:anywhere}
+  .jc-r{display:block;font-size:11px;color:var(--ink2);margin-top:1px;overflow-wrap:anywhere}
+  .jc-del{
+    flex:none;width:22px;height:22px;border-radius:6px;padding:0;cursor:pointer;
+    border:1px solid var(--line2);background:transparent;color:var(--ink3);
+    font:inherit;font-family:inherit;font-size:13px;line-height:1;
+  }
+  .jc-del:active{background:var(--tint2);color:#FFFFFF}
+  .jc-memo{
+    font-size:11px;color:var(--ink2);line-height:1.55;margin:6px 0 0;
+    white-space:pre-wrap;overflow-wrap:anywhere;
+  }
+  .jc-url{
+    display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;
+    margin:6px 0 0;padding:5px 8px;border-radius:6px;
+    background:rgba(15,23,42,.55);border:1px solid var(--line);
+    -webkit-user-select:text;user-select:text;
+  }
+  .jc-url-k{
+    flex:none;font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:9.5px;
+    letter-spacing:.1em;color:var(--sky);font-weight:600;
+  }
+  .jc-url-v{
+    flex:1;min-width:0;
+    font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;color:var(--ink2);
+    overflow-wrap:anywhere;word-break:break-all;
+  }
+  .jc-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+  .jc-check{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2);cursor:pointer}
+  .jc-check input{
+    appearance:none;-webkit-appearance:none;margin:0;cursor:pointer;flex:none;
+    width:14px;height:14px;border:1.5px solid var(--line2);border-radius:4px;
+    background:var(--bg2);display:inline-grid;place-content:center;
+  }
+  .jc-check input::before{
+    content:"";width:8px;height:8px;background:var(--btn-ink);
+    clip-path:polygon(14% 44%,0 64%,40% 100%,100% 16%,84% 0,38% 64%);
+    transform:scale(0);transition:transform .12s;
+  }
+  .jc-check input:checked{background:var(--btn);border-color:var(--btn)}
+  .jc-check input:checked::before{transform:scale(1)}
+
+  /* ── 직접 추가 폼 ───────────────────── */
+  .addwrap{margin-top:10px;border-top:1px dashed var(--line2)}
+  .addwrap>summary{
+    list-style:none;cursor:pointer;padding:9px 0 3px;
+    font-size:11px;font-weight:700;color:var(--sky);
+    display:flex;align-items:center;gap:5px;
+  }
+  .addwrap>summary::-webkit-details-marker{display:none}
+  .addwrap[open]>summary{color:var(--ink2)}
+  .addform{display:grid;gap:6px;margin-top:6px}
+  .addform input[type="text"]{font-size:12px;padding:8px 10px;border-radius:8px}
+  .add-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  @media (max-width:359px){.add-row{grid-template-columns:1fr}}
+  .add-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:1px}
+  .add-ok{
+    font:inherit;font-family:inherit;font-size:11.5px;font-weight:700;
+    padding:7px 13px;border-radius:8px;cursor:pointer;
+    background:var(--btn);color:var(--btn-ink);border:1px solid var(--btn);
+  }
+  .add-ok:active{filter:brightness(.94)}
+  .add-msg{font-size:10.5px;color:var(--sky2);line-height:1.4}
+
+  /* ── 탭 2: 섹션 ────────────────────── */
+  .psec{margin-top:26px}
+  .psec:first-child{margin-top:0}
+  .psec-h{display:flex;align-items:baseline;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+  .psec-t{
+    font-family:'Black Han Sans',Pretendard,sans-serif;font-weight:400;
+    font-size:17px;line-height:1.35;margin:0;letter-spacing:-.005em;color:#FFFFFF;
+  }
+  .psec-n{
+    font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:11px;font-weight:600;
+    letter-spacing:.1em;color:var(--sky);border:1px solid var(--line2);
+    border-radius:999px;padding:0 7px;line-height:1.7;background:var(--card2);
+  }
+  .psec-s{font-size:12px;color:var(--ink2);margin:8px 0 0;line-height:1.6}
+
+  /* ── 포지셔닝 (탭 2) ────────────────── */
+  .pos{margin-top:11px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .pos-body{padding:14px 15px 15px}
+  .grp{margin-top:14px}
+  .grp:first-child{margin-top:0}
+  .grp h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.06em;color:var(--ink3);font-weight:700}
+  .grp h4 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .li{display:flex;gap:9px;margin-top:9px}
+  .li:first-of-type{margin-top:0}
+  .li .k{flex:none;width:18px;height:18px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+  .li .t{font-weight:700;font-size:13px;display:block;margin-bottom:1px;color:#FFFFFF;line-height:1.45}
+  .li .d{font-size:12px;color:var(--ink2);line-height:1.55;display:block}
+  .sal{
+    margin-top:14px;padding:12px 14px;border-radius:9px;
+    background:rgba(147,197,253,.09);border-left:3px solid var(--sky);
+  }
+  .sal .amt{font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#FFFFFF}
+  .sal .note{font-size:11.5px;color:var(--ink2);margin-top:4px;line-height:1.6}
+  .sal .note b{color:var(--sky2)}
+  .sal .size{font-size:11.5px;margin-top:9px;padding-top:9px;border-top:1px solid rgba(147,197,253,.24);color:var(--ink);line-height:1.6}
+  .sal .size b{color:var(--sky2)}
+
+  /* ── 면접 질문 ─────────────────────── */
+  .qs{margin-top:11px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card)}
+  .q{border-top:1px solid var(--line)}
+  .q:first-child{border-top:0}
+  .q summary{
+    list-style:none;cursor:pointer;padding:12px 14px;
+    display:flex;gap:10px;align-items:flex-start;font-size:12.5px;font-weight:600;line-height:1.55;color:#FFFFFF;
+  }
+  .q summary::-webkit-details-marker{display:none}
+  .q summary .num{
+    flex:none;font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:11.5px;
+    color:var(--sky);font-weight:700;letter-spacing:.08em;margin-top:2px;min-width:16px;
+  }
+  .q summary .qs-t{flex:1;min-width:0}
+  .q summary .arw{flex:none;color:var(--ink3);font-size:11px;margin-top:3px;transition:transform .15s}
+  .q[open] summary .arw{transform:rotate(180deg)}
+  .q[open] summary{background:var(--card2)}
+  .q-body{padding:2px 14px 14px 40px}
+  .q-body ol{margin:0;padding:0;list-style:none;counter-reset:s}
+  .q-body li{
+    counter-increment:s;position:relative;padding-left:22px;
+    font-size:12px;color:var(--ink2);line-height:1.6;margin-top:7px;
+  }
+  .q-body li::before{
+    content:counter(s);position:absolute;left:0;top:1px;
+    width:16px;height:16px;border-radius:50%;background:var(--tint2);color:#FFFFFF;
+    font-size:10px;font-weight:700;display:grid;place-items:center;
+  }
+  .q-tag{
+    display:inline-block;font-size:10px;font-weight:700;letter-spacing:.02em;
+    color:var(--sky2);background:var(--tint);border:1px solid rgba(147,197,253,.26);
+    border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px;white-space:nowrap;
+  }
+
+  /* ── 치트시트 ─────────────────────── */
+  .cheats{display:grid;grid-template-columns:1fr;gap:7px;margin-top:11px}
+  @media (min-width:640px){.cheats{grid-template-columns:1fr 1fr}}
+  .cheat{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-width:0}
+  .cheat .n{font-family:'Barlow Condensed',Pretendard,sans-serif;font-size:10.5px;letter-spacing:.1em;color:var(--sky);font-weight:600}
+  .cheat .t{font-weight:700;font-size:12.5px;margin:1px 0 4px;color:#FFFFFF;line-height:1.45}
+  .cheat .d{font-size:11.5px;color:var(--ink2);line-height:1.6}
+
+  /* ── 프롬프트 · 마무리 ──────────────── */
+  .prompt-in{
+    display:inline-block;margin-top:11px;font-size:12px;font-weight:700;
+    color:var(--sky);text-decoration:none;border-bottom:1px solid var(--sky);padding-bottom:1px;
+  }
+  .prompt-in:active{color:var(--sky2);border-color:var(--sky2)}
+
+  .endnote{
+    margin-top:30px;padding:14px 2px 0;border-top:1px solid var(--line2);
+    background:transparent;font-size:11.5px;color:var(--ink2);line-height:1.7;
+  }
+  .endnote b{color:#FFFFFF}
+  [hidden]{display:none !important}
+  .fade{animation:fade .34s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.fade{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="mast-in">
+    <div class="lab">Career Desk · 무료 · 로그인 없음</div>
+    <h1>내 조건으로 <em>이직 보드</em>를<br><span class="swipe">30초 만에 만듭니다</span></h1>
+    <p>직군과 세부 직무, 고용형태, 연령대·학력·경력·자격증, 근무 지역만 고르면 구직사이트별 검색 링크와 지역 공략, 내가 본 공고를 적어 두는 카드, 예상 면접 질문, 실무 치트시트가 두 개 탭으로 맞춰집니다.</p>
+    <div class="tags">
+      <span>구직사이트 6곳</span>
+      <span>지역 · 검색어 공략</span>
+      <span>본 공고 직접 추가</span>
+      <span>면접 질문 8개</span>
+      <span>개인정보 입력 없음</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ 1단계: 조건 입력 ══════════ -->
+  <section id="screen-intro">
+    <div class="card sheet">
+      <div class="sheet-h">
+        <h2>내 조건 입력</h2>
+        <span>필수 5개 · 나머지는 선택</span>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">01</span><span class="q-t">어떤 직업을 구하나요</span><span class="q-r">복수 선택 · 첫 번째가 주 직군</span></div>
+        <p class="q-sub">여러 개 고르면 사이트마다 검색 링크가 직군별로 나옵니다.</p>
+        <div class="chips" id="roles"></div>
+        <div class="picked" id="roles-picked"></div>
+        <div class="row-in">
+          <input type="text" id="role-custom" placeholder="직군 직접 입력 (예: 물류관리)" autocomplete="off">
+          <button type="button" class="add-btn" id="role-add">추가</button>
+        </div>
+        <div class="row-in" style="margin-top:7px">
+          <input type="text" id="subjob" placeholder="세부 직무 키워드 (예: 수납, 총무, 블로그 콘텐츠)" autocomplete="off">
+        </div>
+        <p class="mini-hint" id="subjob-hint">세부 직무를 비워 두면 직군 이름으로만 검색합니다.</p>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">02</span><span class="q-t">희망 고용형태</span></div>
+        <div class="chips" id="employs"></div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">03</span><span class="q-t">연령대</span></div>
+        <div class="chips" id="ages"></div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">04</span><span class="q-t">학력</span></div>
+        <div class="chips" id="edus"></div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">05</span><span class="q-t">경력</span></div>
+        <div class="chips" id="exps"></div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">06</span><span class="q-t">보유 자격증 · 우대 역량</span><span class="q-r">복수 선택</span></div>
+        <p class="q-sub">없으면 '없음'을 골라 주세요. 무자격 방어 답변도 함께 준비해 드립니다.</p>
+        <div class="chips" id="skills"></div>
+        <div class="picked" id="skills-picked"></div>
+        <div class="row-in">
+          <input type="text" id="skill-custom" placeholder="직접 입력 (예: 포토샵)" autocomplete="off">
+          <button type="button" class="add-btn" id="skill-add">추가</button>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">07</span><span class="q-t">어느 위치 기준으로 볼까요</span><span class="q-r">희망 근무 지역</span></div>
+        <p class="q-sub">권역을 고르면 사이트별 지역 공략과 추천 검색어가 함께 만들어집니다.</p>
+        <div class="chips" id="zones"></div>
+        <div class="row-in" style="margin-top:8px">
+          <input type="text" id="origin" placeholder="출발역·동네 (선택, 예: 노원역)" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-lab"><span class="q-no">08</span><span class="q-t">희망 급여</span><span class="q-r">선택</span></div>
+        <p class="q-sub">비워 두면 시장 어림값으로 추천해 드립니다.</p>
+        <select id="salary">
+          <option value="auto" selected>자동 추천 (연봉)</option>
+          <option value="2400-2700">2,400 ~ 2,700만 원</option>
+          <option value="2700-3000">2,700 ~ 3,000만 원</option>
+          <option value="3000-3400">3,000 ~ 3,400만 원</option>
+          <option value="3400-4000">3,400 ~ 4,000만 원</option>
+          <option value="4000-9999">4,000만 원 이상</option>
+          <option value="nego">협의 가능</option>
+        </select>
+      </div>
+
+      <button type="button" class="cta" id="go">내 맞춤 이직 보드 만들기 →</button>
+      <p class="warn" id="warn"></p>
+      <p class="foot-note">이름·연락처·이력서를 받지 않습니다. 입력한 조건과 사이트 확인 표시, 직접 적은 공고 카드는 이 기기의 브라우저에만 저장되고(앱에서 열면 다음에도 유지), 보기 전용 링크로 들어온 경우에는 그 화면 안에서만 남습니다.</p>
+    </div>
+    <div class="dock">
+      <button type="button" class="cta" id="go2">내 맞춤 이직 보드 만들기 →</button>
+    </div>
+  </section>
+
+  <!-- ══════════ 2단계: 맞춤 보드 ══════════ -->
+  <section id="screen-board" hidden>
+    <div class="bhead">
+      <div class="bhead-top">
+        <div>
+          <p class="lab bhead-lab">My board</p>
+          <h2 class="bhead-t">내 맞춤 이직 보드</h2>
+        </div>
+        <button type="button" class="ghost" id="re">조건 다시 입력</button>
+      </div>
+      <div class="prof" id="prof"></div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="보드 탭">
+      <button type="button" class="tab" role="tab" id="tab-jobs" data-tab="jobs" aria-selected="true" aria-controls="panel-jobs">사이트별 공고</button>
+      <button type="button" class="tab" role="tab" id="tab-core" data-tab="core" aria-selected="false" aria-controls="panel-core">면접·실무 핵심</button>
+    </nav>
+
+    <!-- ── 탭 1: 사이트별 공고 ── -->
+    <section class="panel" id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs">
+      <div class="posline">
+        <p class="pos-k lab">내 포지셔닝</p>
+        <p class="pos-line" id="pos-line"></p>
+      </div>
+
+      <a class="fillcta" href="prompt:맞춤 이직 보드에서 내가 고른 직군과 지역에 맞는 실제 공고를 구직사이트별로 찾아서 보드에 채워줘.">
+        <span class="fill-txt">
+          <span class="fill-t">내 조건에 맞는 실제 공고 채워줘</span>
+          <span class="fill-s">내가 고른 조건은 보드에 저장돼 있어요 · 피클에게 바로 물어보기</span>
+        </span>
+        <span class="fill-ar" aria-hidden="true">→</span>
+      </a>
+
+      <details class="searchbox">
+        <summary>내 검색어 조합 · 지역 공략</summary>
+        <div class="searchbox-in" id="loc-body"></div>
+      </details>
+
+      <p class="hint site-hint">사이트별 검색 링크로 공고를 훑고, 본 공고는 <b>＋ 본 공고 직접 추가</b>로 적어 두세요. 사이트를 다 돌았으면 <b>확인 완료</b>를 눌러 표시합니다. 적어 둔 <b>공고 주소는 카드에서 길게 눌러</b> 복사할 수 있어요.</p>
+
+      <div class="sites" id="site-list">
+      <article class="site" data-site="saramin">
+        <div class="site-top">
+          <span class="site-name"><span class="n">01</span>사람인</span>
+          <button type="button" class="done-btn" aria-pressed="false">확인 완료</button>
+        </div>
+        <div class="site-body">
+          <p class="site-desc">공고 수가 가장 많은 기본 사이트. 지역·경력·학력·연봉 필터가 세밀합니다. <a class="home" href="https://www.saramin.co.kr">첫 화면</a></p>
+          <div class="go-row">
+          <a class="go" data-role="office" href="https://www.saramin.co.kr/zf_user/search?searchword=%EC%82%AC%EB%AC%B4%ED%96%89%EC%A0%95">사무·행정</a>
+          <a class="go" data-role="acct" href="https://www.saramin.co.kr/zf_user/search?searchword=%EA%B2%BD%EB%A6%AC">경리·회계</a>
+          <a class="go" data-role="edu" href="https://www.saramin.co.kr/zf_user/search?searchword=%EA%B5%90%EC%9C%A1%EC%9A%B4%EC%98%81">교육·운영</a>
+          <a class="go" data-role="mkt" href="https://www.saramin.co.kr/zf_user/search?searchword=%EB%A7%88%EC%BC%80%ED%8C%85">마케팅</a>
+          <a class="go" data-role="pub" href="https://www.saramin.co.kr/zf_user/search?searchword=%EC%97%90%EB%94%94%ED%84%B0">출판·에디터</a>
+          <a class="go" data-role="sales" href="https://www.saramin.co.kr/zf_user/search?searchword=%EA%B3%A0%EA%B0%9D%EC%83%81%EB%8B%B4">영업·CS</a>
+          <a class="go" data-role="it" href="https://www.saramin.co.kr/zf_user/search?searchword=%EA%B0%9C%EB%B0%9C%EC%9E%90">IT·개발</a>
+          </div>
+          <p class="go-empty" hidden></p>
+          <p class="zone-note">지역·학력·연봉 필터를 한 번만 걸어 두세요. 사이트가 기억하는 경우가 많습니다.</p>
+          <ul class="tips">
+          <li>검색 결과에서 '연봉 높은 순'·'마감임박' 정렬을 함께 쓰면 조건에 맞는 공고가 위로 올라옵니다.</li>
+          <li>'스크랩'으로 후보를 모아 두고 하루에 정해진 건수만 지원하면 지치지 않습니다.</li>
+          </ul>
+          <div class="mine" data-site="saramin"></div>
+          <details class="addwrap">
+            <summary>＋ 본 공고 직접 추가</summary>
+            <div class="addform">
+              <div class="add-row">
+                <input type="text" class="f-company" placeholder="회사명" autocomplete="off" aria-label="회사명">
+                <input type="text" class="f-role" placeholder="직무 (선택)" autocomplete="off" aria-label="직무">
+              </div>
+              <input type="text" class="f-url" placeholder="공고 주소 https:// (선택)" autocomplete="off" inputmode="url" aria-label="공고 주소">
+              <input type="text" class="f-memo" placeholder="메모 — 마감일·급여·통근 시간" autocomplete="off" aria-label="메모">
+              <div class="add-foot">
+                <button type="button" class="add-ok">카드에 추가</button>
+                <span class="add-msg" role="status"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="site" data-site="jobkorea">
+        <div class="site-top">
+          <span class="site-name"><span class="n">02</span>잡코리아</span>
+          <button type="button" class="done-btn" aria-pressed="false">확인 완료</button>
+        </div>
+        <div class="site-body">
+          <p class="site-desc">'즉시 지원' 공고가 많아 지원 속도가 빠른 사이트입니다. <a class="home" href="https://www.jobkorea.co.kr">첫 화면</a></p>
+          <div class="go-row">
+          <a class="go" data-role="office" href="https://www.jobkorea.co.kr/Search/?stext=%EC%82%AC%EB%AC%B4%ED%96%89%EC%A0%95">사무·행정</a>
+          <a class="go" data-role="acct" href="https://www.jobkorea.co.kr/Search/?stext=%EA%B2%BD%EB%A6%AC">경리·회계</a>
+          <a class="go" data-role="edu" href="https://www.jobkorea.co.kr/Search/?stext=%EA%B5%90%EC%9C%A1%EC%9A%B4%EC%98%81">교육·운영</a>
+          <a class="go" data-role="mkt" href="https://www.jobkorea.co.kr/Search/?stext=%EB%A7%88%EC%BC%80%ED%8C%85">마케팅</a>
+          <a class="go" data-role="pub" href="https://www.jobkorea.co.kr/Search/?stext=%EC%97%90%EB%94%94%ED%84%B0">출판·에디터</a>
+          <a class="go" data-role="sales" href="https://www.jobkorea.co.kr/Search/?stext=%EA%B3%A0%EA%B0%9D%EC%83%81%EB%8B%B4">영업·CS</a>
+          <a class="go" data-role="it" href="https://www.jobkorea.co.kr/Search/?stext=%EA%B0%9C%EB%B0%9C%EC%9E%90">IT·개발</a>
+          </div>
+          <p class="go-empty" hidden></p>
+          <p class="zone-note">지역·경력·학력 필터를 한 번만 걸어 두고, 같은 조건으로 매일 새 공고만 확인하세요.</p>
+          <ul class="tips">
+          <li>검색어는 직무명 하나로 좁히고, 지역·경력은 필터로 거릅니다.</li>
+          <li>'즉시 지원' 표시가 붙은 공고는 이력서만 있으면 바로 넣을 수 있습니다.</li>
+          </ul>
+          <div class="mine" data-site="jobkorea"></div>
+          <details class="addwrap">
+            <summary>＋ 본 공고 직접 추가</summary>
+            <div class="addform">
+              <div class="add-row">
+                <input type="text" class="f-company" placeholder="회사명" autocomplete="off" aria-label="회사명">
+                <input type="text" class="f-role" placeholder="직무 (선택)" autocomplete="off" aria-label="직무">
+              </div>
+              <input type="text" class="f-url" placeholder="공고 주소 https:// (선택)" autocomplete="off" inputmode="url" aria-label="공고 주소">
+              <input type="text" class="f-memo" placeholder="메모 — 마감일·급여·통근 시간" autocomplete="off" aria-label="메모">
+              <div class="add-foot">
+                <button type="button" class="add-ok">카드에 추가</button>
+                <span class="add-msg" role="status"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="site" data-site="incruit">
+        <div class="site-top">
+          <span class="site-name"><span class="n">03</span>인크루트</span>
+          <button type="button" class="done-btn" aria-pressed="false">확인 완료</button>
+        </div>
+        <div class="site-body">
+          <p class="site-desc">중소·지방 공고와 기업 정보가 함께 있는 사이트입니다. <a class="home" href="https://www.incruit.com">첫 화면</a></p>
+          <div class="go-row">
+          <a class="go" data-role="office" href="https://search.incruit.com/list/search.asp?kw=%EC%82%AC%EB%AC%B4%ED%96%89%EC%A0%95">사무·행정</a>
+          <a class="go" data-role="acct" href="https://search.incruit.com/list/search.asp?kw=%EA%B2%BD%EB%A6%AC">경리·회계</a>
+          <a class="go" data-role="edu" href="https://search.incruit.com/list/search.asp?kw=%EA%B5%90%EC%9C%A1%EC%9A%B4%EC%98%81">교육·운영</a>
+          <a class="go" data-role="mkt" href="https://search.incruit.com/list/search.asp?kw=%EB%A7%88%EC%BC%80%ED%8C%85">마케팅</a>
+          <a class="go" data-role="pub" href="https://search.incruit.com/list/search.asp?kw=%EC%97%90%EB%94%94%ED%84%B0">출판·에디터</a>
+          <a class="go" data-role="sales" href="https://search.incruit.com/list/search.asp?kw=%EA%B3%A0%EA%B0%9D%EC%83%81%EB%8B%B4">영업·CS</a>
+          <a class="go" data-role="it" href="https://search.incruit.com/list/search.asp?kw=%EA%B0%9C%EB%B0%9C%EC%9E%90">IT·개발</a>
+          </div>
+          <p class="go-empty" hidden></p>
+          <p class="zone-note">지역을 먼저 고르세요. 지방·중소 공고가 많아 통근 조건이 가장 중요합니다.</p>
+          <ul class="tips">
+          <li>지역 필터를 먼저 걸면 통근 가능한 공고만 남습니다.</li>
+          <li>기업 정보에서 규모와 평균연봉을 확인하고 지원 순서를 정하세요.</li>
+          </ul>
+          <div class="mine" data-site="incruit"></div>
+          <details class="addwrap">
+            <summary>＋ 본 공고 직접 추가</summary>
+            <div class="addform">
+              <div class="add-row">
+                <input type="text" class="f-company" placeholder="회사명" autocomplete="off" aria-label="회사명">
+                <input type="text" class="f-role" placeholder="직무 (선택)" autocomplete="off" aria-label="직무">
+              </div>
+              <input type="text" class="f-url" placeholder="공고 주소 https:// (선택)" autocomplete="off" inputmode="url" aria-label="공고 주소">
+              <input type="text" class="f-memo" placeholder="메모 — 마감일·급여·통근 시간" autocomplete="off" aria-label="메모">
+              <div class="add-foot">
+                <button type="button" class="add-ok">카드에 추가</button>
+                <span class="add-msg" role="status"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="site" data-site="work24">
+        <div class="site-top">
+          <span class="site-name"><span class="n">04</span>고용24</span>
+          <button type="button" class="done-btn" aria-pressed="false">확인 완료</button>
+        </div>
+        <div class="site-body">
+          <p class="site-desc">공공 고용 서비스. 민간 구직사이트 공고도 함께 모여 있습니다. <a class="home" href="https://www.work24.go.kr">첫 화면</a></p>
+          <div class="go-row">
+          <a class="go" data-role="office" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EC%82%AC%EB%AC%B4%ED%96%89%EC%A0%95&searchYn=Y&programMenuIdentification=EBG020000000000">사무·행정</a>
+          <a class="go" data-role="acct" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EA%B2%BD%EB%A6%AC&searchYn=Y&programMenuIdentification=EBG020000000000">경리·회계</a>
+          <a class="go" data-role="edu" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EA%B5%90%EC%9C%A1%EC%9A%B4%EC%98%81&searchYn=Y&programMenuIdentification=EBG020000000000">교육·운영</a>
+          <a class="go" data-role="mkt" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EB%A7%88%EC%BC%80%ED%8C%85&searchYn=Y&programMenuIdentification=EBG020000000000">마케팅</a>
+          <a class="go" data-role="pub" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EC%97%90%EB%94%94%ED%84%B0&searchYn=Y&programMenuIdentification=EBG020000000000">출판·에디터</a>
+          <a class="go" data-role="sales" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EA%B3%A0%EA%B0%9D%EC%83%81%EB%8B%B4&searchYn=Y&programMenuIdentification=EBG020000000000">영업·CS</a>
+          <a class="go" data-role="it" href="https://www.work24.go.kr/wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=%EA%B0%9C%EB%B0%9C%EC%9E%90&searchYn=Y&programMenuIdentification=EBG020000000000">IT·개발</a>
+          </div>
+          <p class="go-empty" hidden></p>
+          <p class="zone-note">학력·경력·임금 필터를 함께 걸면 조건에 맞는 공고만 남습니다.</p>
+          <ul class="tips">
+          <li>'고용24 입사지원 가능' 표시가 붙은 공고는 이 사이트 이력서로 바로 지원됩니다.</li>
+          <li>정보제공처 표시로 어느 사이트에서 온 공고인지 확인할 수 있습니다(사람인·잡코리아·원티드 등이 함께 나옵니다).</li>
+          </ul>
+          <div class="mine" data-site="work24"></div>
+          <details class="addwrap">
+            <summary>＋ 본 공고 직접 추가</summary>
+            <div class="addform">
+              <div class="add-row">
+                <input type="text" class="f-company" placeholder="회사명" autocomplete="off" aria-label="회사명">
+                <input type="text" class="f-role" placeholder="직무 (선택)" autocomplete="off" aria-label="직무">
+              </div>
+              <input type="text" class="f-url" placeholder="공고 주소 https:// (선택)" autocomplete="off" inputmode="url" aria-label="공고 주소">
+              <input type="text" class="f-memo" placeholder="메모 — 마감일·급여·통근 시간" autocomplete="off" aria-label="메모">
+              <div class="add-foot">
+                <button type="button" class="add-ok">카드에 추가</button>
+                <span class="add-msg" role="status"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="site" data-site="wanted">
+        <div class="site-top">
+          <span class="site-name"><span class="n">05</span>원티드 · 리멤버</span>
+          <button type="button" class="done-btn" aria-pressed="false">확인 완료</button>
+        </div>
+        <div class="site-body">
+          <p class="site-desc">스타트업·IT·콘텐츠 포지션이 많은 곳. 경력 연차가 공고에 명시돼 있습니다. <a class="home" href="https://www.wanted.co.kr">원티드</a> · <a class="home" href="https://career.rememberapp.co.kr/job/postings">리멤버 커리어</a></p>
+          <div class="go-row">
+          <a class="go" data-role="office" href="https://www.wanted.co.kr/search?query=%EC%82%AC%EB%AC%B4%ED%96%89%EC%A0%95">사무·행정</a>
+          <a class="go" data-role="acct" href="https://www.wanted.co.kr/search?query=%EA%B2%BD%EB%A6%AC">경리·회계</a>
+          <a class="go" data-role="edu" href="https://www.wanted.co.kr/search?query=%EA%B5%90%EC%9C%A1%EC%9A%B4%EC%98%81">교육·운영</a>
+          <a class="go" data-role="mkt" href="https://www.wanted.co.kr/search?query=%EB%A7%88%EC%BC%80%ED%8C%85">마케팅</a>
+          <a class="go" data-role="pub" href="https://www.wanted.co.kr/search?query=%EC%97%90%EB%94%94%ED%84%B0">출판·에디터</a>
+          <a class="go" data-role="sales" href="https://www.wanted.co.kr/search?query=%EA%B3%A0%EA%B0%9D%EC%83%81%EB%8B%B4">영업·CS</a>
+          <a class="go" data-role="it" href="https://www.wanted.co.kr/search?query=%EA%B0%9C%EB%B0%9C%EC%9E%90">IT·개발</a>
+          </div>
+          <p class="go-empty" hidden></p>
+          <p class="zone-note">경력 연차 필터가 정확한 편입니다. 내 연차에 맞춰 걸고 보세요.</p>
+          <ul class="tips">
+          <li>프로필(경력·기술)을 채워야 추천과 제안이 붙습니다.</li>
+          <li>'연봉'·'경력' 필터를 먼저 걸고 포지션을 봅니다.</li>
+          </ul>
+          <div class="mine" data-site="wanted"></div>
+          <details class="addwrap">
+            <summary>＋ 본 공고 직접 추가</summary>
+            <div class="addform">
+              <div class="add-row">
+                <input type="text" class="f-company" placeholder="회사명" autocomplete="off" aria-label="회사명">
+                <input type="text" class="f-role" placeholder="직무 (선택)" autocomplete="off" aria-label="직무">
+              </div>
+              <input type="text" class="f-url" placeholder="공고 주소 https:// (선택)" autocomplete="off" inputmode="url" aria-label="공고 주소">
+              <input type="text" class="f-memo" placeholder="메모 — 마감일·급여·통근 시간" autocomplete="off" aria-label="메모">
+              <div class="add-foot">
+                <button type="button" class="add-ok">카드에 추가</button>
+                <span class="add-msg" role="status"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      <article class="site" data-site="albamon">
+        <div class="site-top">
+          <span class="site-name"><span class="n">06</span>알바몬</span>
+          <button type="button" class="done-btn" aria-pressed="false">확인 완료</button>
+        </div>
+        <div class="site-body">
+          <p class="site-desc">단기·계약·아르바이트. 급하게 일이 필요할 때 가장 빠릅니다. <a class="home" href="https://www.albamon.com">첫 화면</a></p>
+          <div class="go-row">
+          <a class="go" data-role="office" href="https://www.albamon.com/total-search?keyword=%EC%82%AC%EB%AC%B4%ED%96%89%EC%A0%95">사무·행정</a>
+          <a class="go" data-role="acct" href="https://www.albamon.com/total-search?keyword=%EA%B2%BD%EB%A6%AC">경리·회계</a>
+          <a class="go" data-role="edu" href="https://www.albamon.com/total-search?keyword=%EA%B5%90%EC%9C%A1%EC%9A%B4%EC%98%81">교육·운영</a>
+          <a class="go" data-role="mkt" href="https://www.albamon.com/total-search?keyword=%EB%A7%88%EC%BC%80%ED%8C%85">마케팅</a>
+          <a class="go" data-role="pub" href="https://www.albamon.com/total-search?keyword=%EC%97%90%EB%94%94%ED%84%B0">출판·에디터</a>
+          <a class="go" data-role="sales" href="https://www.albamon.com/total-search?keyword=%EA%B3%A0%EA%B0%9D%EC%83%81%EB%8B%B4">영업·CS</a>
+          <a class="go" data-role="it" href="https://www.albamon.com/total-search?keyword=%EA%B0%9C%EB%B0%9C%EC%9E%90">IT·개발</a>
+          </div>
+          <p class="go-empty" hidden></p>
+          <p class="zone-note">지역을 먼저 고르세요. 가까운 공고만 남겨 두고 비교하는 편이 빠릅니다.</p>
+          <ul class="tips">
+          <li>시급·일급 표기가 명확해 조건 비교가 쉽습니다.</li>
+          <li>근무지 지도로 통근 시간을 먼저 확인하세요.</li>
+          </ul>
+          <div class="mine" data-site="albamon"></div>
+          <details class="addwrap">
+            <summary>＋ 본 공고 직접 추가</summary>
+            <div class="addform">
+              <div class="add-row">
+                <input type="text" class="f-company" placeholder="회사명" autocomplete="off" aria-label="회사명">
+                <input type="text" class="f-role" placeholder="직무 (선택)" autocomplete="off" aria-label="직무">
+              </div>
+              <input type="text" class="f-url" placeholder="공고 주소 https:// (선택)" autocomplete="off" inputmode="url" aria-label="공고 주소">
+              <input type="text" class="f-memo" placeholder="메모 — 마감일·급여·통근 시간" autocomplete="off" aria-label="메모">
+              <div class="add-foot">
+                <button type="button" class="add-ok">카드에 추가</button>
+                <span class="add-msg" role="status"></span>
+              </div>
+            </div>
+          </details>
+        </div>
+      </article>
+      </div>
+    </section>
+
+    <!-- ── 탭 2: 면접·실무 핵심 ── -->
+    <section class="panel" id="panel-core" role="tabpanel" aria-labelledby="tab-core" hidden>
+      <section class="psec">
+        <div class="psec-h"><h3 class="psec-t">예상 면접 질문</h3><span class="psec-n" id="q-count">8</span></div>
+        <p class="psec-s" id="q-sub"></p>
+        <div class="qs" id="qs"></div>
+        <a class="prompt-in" href="prompt:맞춤 이직 보드에 나온 면접 예상 질문에 내 경험을 넣어서 답변 초안을 만들어줘.">내 답변 초안 같이 만들기 →</a>
+      </section>
+
+      <section class="psec">
+        <div class="psec-h"><h3 class="psec-t">직군별 실무 치트시트</h3></div>
+        <p class="psec-s" id="c-sub"></p>
+        <div class="cheats" id="cheats"></div>
+      </section>
+
+      <section class="psec">
+        <div class="psec-h"><h3 class="psec-t">포지셔닝 &amp; 피할 공고</h3></div>
+        <p class="psec-s" id="pos-sub"></p>
+        <div class="pos">
+          <div class="pos-body" id="pos-body"></div>
+        </div>
+      </section>
+
+      <div class="endnote">
+        <b>안내</b> — 연봉 범위는 공고 표기를 기준으로 잡은 어림값입니다. 실제 공고의 숫자를 보고 조정하세요. 이 보드는 어떤 회사와도 연결되어 있지 않고, 사이트 링크는 각 사이트의 검색 화면으로 이동할 뿐입니다.
+      </div>
+    </section>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ══════════ 저장소 (앱=localStorage, 보기 전용 링크=메모리) ══════════ */
+  var LS = null;
+  try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); LS = localStorage; }catch(e){ LS = null; }
+  var mem = {};
+  function sget(k){
+    try{ if(LS){ return LS.getItem(k); } return Object.prototype.hasOwnProperty.call(mem,k) ? mem[k] : null; }catch(e){ return null; }
+  }
+  function sset(k,v){
+    try{ if(LS){ LS.setItem(k,v); return; } }catch(e){}
+    mem[k] = v;
+  }
+
+  var K_PROFILE = "careerdesk.profile.v1";
+  var K_CHECK = "careerdesk.check.";
+  var K_JOB = "careerdesk.job.";
+  var TAB_KEY = "careerdesk.tab";
+
+  /* ══════════ 기본 목록 ══════════ */
+  var AGES = ["20대 초반","20대 중후반","30대 초반","30대 중후반","40대 이상"];
+  var EDUS = ["고졸","전문대졸","4년제 대졸","대학원 이상"];
+  var EXPS = ["신입","1~2년","3~5년","5년 이상"];
+  var SKILLS = ["컴활/엑셀","전산회계/세무","운전면허","워드/MOS","어학(토익 등)","관련 전공","없음"];
+
+  /* 어느 위치 기준으로 볼지 */
+  var ZONES = [
+    {id:"seoul-ne", name:"서울 동북권", keys:["노원","도봉","성북"], delta:0,
+      note:"도심까지 30~40분권입니다. '노원·도봉·성북'으로 먼저 검색하세요."},
+    {id:"seoul-core", name:"서울 도심 (종로·중구)", keys:["종로","중구","을지로"], delta:0,
+      note:"사무·경리 공고 밀도가 가장 높은 권역입니다. '종로·중구·을지로'로 검색하세요."},
+    {id:"seoul-gangnam", name:"서울 강남·서초", keys:["강남","서초","역삼"], delta:100,
+      note:"공고는 많지만 경쟁도 셉니다. '역삼·삼성·서초'로 좁혀 보세요."},
+    {id:"seoul-west", name:"서울 서부·여의도", keys:["마포","영등포","여의도"], delta:0,
+      note:"금융·공공·미디어가 모여 있습니다. '여의도·마포·영등포'로 검색하세요."},
+    {id:"seoul-se", name:"서울 동남권 (송파·성동)", keys:["송파","성동","광진"], delta:0,
+      note:"잠실·성수 쪽은 스타트업·콘텐츠 공고가 많습니다. '성수·잠실·송파'로 검색하세요."},
+    {id:"metro", name:"경기·인천", keys:["성남","수원","부천"], delta:-100,
+      note:"지역이 넓어 필터가 필수입니다. '성남·수원·부천'처럼 도시 이름으로 검색하세요."},
+    {id:"non-metro", name:"비수도권", keys:["대전","대구","부산"], delta:-200,
+      note:"공고 수가 적으니 검색어를 넓게 잡고 정착 지원·기숙사 우대 공고를 함께 보세요."},
+    {id:"any", name:"전국 (상관없음)", keys:[], delta:0,
+      note:"지역을 걸지 않고 전국 공고를 봅니다. 통근 가능 거리만 따로 확인하세요."}
+  ];
+
+  /* 어떤 형태로 일할지 */
+  var EMPLOY = [
+    {id:"full", name:"정규직 우선", short:"정규직",
+      sites:["saramin","jobkorea","work24","wanted"],
+      note:"수습 기간과 전환 조건을 먼저 확인하세요. '계약직 후 전환' 공고는 전환 사례가 있는지 물어보세요.",
+      trap:{t:"'정규직'인데 수습 3개월 뒤 재검토", d:"수습 뒤에 채용을 다시 판단하는 공고가 있습니다. 계약서에 수습 기간·평가 기준·전환 조건이 적혀 있는지 보세요."},
+      q:{q:"정규직으로 오래 일할 계획인가요?", a:["이직이 잦았다면 그 이유를 짧게 설명한다","5년 뒤 하고 싶은 일을 이 회사 기준으로 말한다","오래 함께 일할 사람을 찾는다는 점에 맞춰 답한다"]}},
+    {id:"contract", name:"계약직 포함", short:"계약직",
+      sites:["saramin","jobkorea","work24"],
+      note:"기간·재계약 기준·4대보험 가입 여부가 핵심입니다. '계약직 후 정규직 전환'은 전환 사례가 있는지 확인하세요.",
+      trap:{t:"'계약직 후 정규직 전환 가능'만 쓰인 공고", d:"전환은 보장이 아닙니다. 최근 전환 사례 수와 기준을 면접에서 확인하고, 계약 기간과 재계약 조건을 문서로 받으세요."},
+      q:{q:"계약 기간이 끝난 뒤를 어떻게 생각하나요?", a:["기간 안에 내가 낼 성과를 구체적으로 말한다","재계약·전환을 원한다면 그 의사를 숨기지 않는다","기간이 끝난 뒤의 계획도 함께 말한다"]}},
+    {id:"part", name:"단기·파트", short:"단기·파트",
+      sites:["albamon","jobkorea"],
+      note:"시간과 시급이 조건입니다. 주 근무시간·휴게·대타 여부를 확인하고 월 환산(시급×209시간)으로 비교하세요.",
+      trap:{t:"시급만 크게 쓰고 주 근무시간이 짧은 공고", d:"주 15시간 미만이면 주휴수당이 없습니다. 시급이 아니라 월 예상 수입으로 비교하세요."},
+      q:{q:"짧은 기간에도 남길 수 있는 성과는 무엇인가요?", a:["기간을 정해 할 수 있는 일을 구체적으로 말한다","시간 약속(출근·대타)을 지킨 사례를 말한다","기간이 끝난 뒤에도 도움이 될 기록·정리를 남긴다고 말한다"]}}
+  ];
+
+  function zoneById(id){
+    for(var i=0;i<ZONES.length;i++){ if(ZONES[i].id === id){ return ZONES[i]; } }
+    return null;
+  }
+  function employById(id){
+    for(var i=0;i<EMPLOY.length;i++){ if(EMPLOY[i].id === id){ return EMPLOY[i]; } }
+    return EMPLOY[0];
+  }
+  function parseSub(s){
+    var out = [];
+    String(s || "").split(/[,\/·]+/).forEach(function(v){
+      v = v.replace(/\s+/g," ").trim();
+      if(v && out.indexOf(v) < 0 && v.length <= 20){ out.push(v); }
+    });
+    return out.slice(0,3);
+  }
+
+  /* ══════════ 직군 데이터 ══════════ */
+  var ROLES = [
+    {
+      id:"office", name:"사무·행정·총무", kw:"사무행정", tag:"일정·문서·비품·응대를 정리하는 자리",
+      strengths:[
+        {t:"'빠진 것 없이 굴러가게' 하는 힘", d:"사무·총무는 성과가 눈에 안 보이는 자리입니다. 일정·비품·문서가 어긋나지 않게 관리한 경험을 사례 하나로 정리해 두면 서류에서 바로 강해집니다."},
+        {t:"문서·엑셀을 바로 맡길 수 있다는 신호", d:"공고의 담당업무에 나온 문서(품의서·회의록·정산표)를 미리 한 장씩 만들어 보여주면 '가르쳐야 하는 사람'이 아니라 '바로 맡길 수 있는 사람'으로 읽힙니다."}
+      ],
+      traps:[
+        {t:"'기타 업무'만 적힌 공고", d:"담당업무가 '기타·잡무·대표 지시사항'으로만 채워져 있으면 성장할 직무가 없는 자리일 수 있습니다. 면접에서 '1년 뒤 맡게 될 일'을 구체적으로 물어보세요."},
+        {t:"연봉 칸이 비어 있는 상시 채용", d:"연봉을 적지 않고 '회사 내규'만 쓰는 공고는 같은 직무 시장가보다 낮게 시작할 확률이 큽니다. 다른 공고의 표기 연봉과 비교한 뒤 지원하세요."}
+      ],
+      cheats:[
+        {t:"엑셀은 네 가지만", d:"SUMIFS · VLOOKUP(XLOOKUP) · 피벗테이블 · 조건부서식. 이 네 개로 정산표·명단·집계표의 대부분을 처리합니다."},
+        {t:"보고는 두괄식 3줄", d:"결론 → 근거(숫자) → 요청사항. 메일도 메신저도 이 순서로 쓰면 읽는 사람이 바로 판단합니다."},
+        {t:"요청이 겹칠 때", d:"① 마감이 있는 일 ② 다른 사람이 기다리는 일 ③ 혼자 하는 일 순. 순서를 정했으면 요청한 사람에게 '언제까지'를 회신합니다."},
+        {t:"비품·예산", d:"재고표는 '품목·현재고·월 사용량·발주점' 네 열이면 충분합니다. 발주점 아래로 내려가면 그때 발주하도록 기준을 정해 둡니다."},
+        {t:"회의록 4요소", d:"결정된 것 / 보류된 것 / 담당자 / 기한. 이 네 개만 남기면 회의록을 다시 읽을 이유가 없어집니다."}
+      ],
+      questions:[
+        {q:"여러 부서에서 동시에 일을 요청하면 어떻게 처리하나요?", a:["기준(마감·영향 범위)을 먼저 말한다","실제로 순서를 정해 처리한 사례를 숫자와 함께 말한다","밀린 일은 요청자에게 미리 알린다고 마무리한다"]},
+        {q:"사무 업무에서 실수를 줄인 방법이 있나요?", a:["체크리스트·이중 확인 같은 '장치'를 말한다","그 장치로 줄어든 실수나 시간을 수치로 제시한다","실수했을 때 어떻게 보고했는지까지 말한다"]},
+        {q:"엑셀로 직접 정리해 본 업무를 설명해 주세요.", a:["무엇을(명단·정산·집계) 정리했는지","어떤 함수·기능을 썼는지","그 결과 누가 무엇을 편해졌는지"]},
+        {q:"상사가 잘못된 지시를 하면 어떻게 하나요?", a:["바로 반박하지 않고 근거를 먼저 확인한다","확인한 내용을 짧게 정리해 다시 여쭙는다","결정은 상사가 하되 결과는 함께 책임진다"]},
+        {q:"우리 회사에서 첫 달에 무엇을 할 수 있나요?", a:["공고의 담당업무 중 바로 가능한 두 가지를 짚는다","첫 달에 파악할 것(업무 흐름·사람·문서)을 말한다","3개월 뒤 목표를 한 줄로 제시한다"]}
+      ]
+    },
+    {
+      id:"acct", name:"경리·회계", kw:"경리", tag:"숫자가 맞아떨어지게 만드는 자리",
+      strengths:[
+        {t:"마감을 혼자 끝낸 경험", d:"마감·대조·확인을 몸에 붙인 사람은 경리 자리에서 가장 비싼 사람입니다. '매달 마감을 혼자 끝냈다'를 규모(거래 건수)와 함께 쓰세요."},
+        {t:"증빙과 통장을 맞춰 본 사람", d:"거래명세서·세금계산서·통장 내역을 대조해 본 경험은 즉시 투입 가능 신호입니다. 대조 방법을 한 줄로 설명할 수 있어야 합니다."}
+      ],
+      traps:[
+        {t:"'경리+인사+총무+영업지원' 한 사람", d:"업무가 네 개로 늘어선 공고는 사람이 적은 곳입니다. 급여와 업무량을 함께 계산하고, 면접에서 실제 비중을 물어보세요."},
+        {t:"경력 요건과 급여가 어긋나는 공고", d:"'경력 5년'을 요구하는데 급여가 신입 수준이면 이직이 잦은 자리일 수 있습니다. 최근 1년간 같은 공고가 반복 게시됐는지 살펴보세요."}
+      ],
+      cheats:[
+        {t:"마감 순서", d:"① 증빙 수취·정리 ② 전표 입력 ③ 잔액 대조 ④ 보고. 마감일에서 역산해 시작일을 달력에 먼저 적습니다."},
+        {t:"부가세 신고 기본", d:"매출·매입 세금계산서 합계와 신고서 숫자가 같은지, 카드·현금영수증 매출이 빠지지 않았는지 두 가지만 먼저 봅니다."},
+        {t:"원천세", d:"급여 지급 → 소득세·4대보험 공제 → 다음 달 10일까지 신고·납부. 급여일과 신고일을 달력에 고정해 두면 놓치지 않습니다."},
+        {t:"엑셀 대사", d:"통장 내역과 장부를 나란히 두고 금액+날짜로 VLOOKUP, 안 맞는 건만 필터로 뽑습니다."},
+        {t:"돈 다루는 세 원칙", d:"승인 없는 지출은 하지 않는다 · 현금은 당일 기록한다 · 이상하면 당일 보고한다. 이 세 줄을 면접에서 말하면 신뢰가 붙습니다."}
+      ],
+      questions:[
+        {q:"결산 마감을 혼자 끝내 본 적 있나요?", a:["규모(거래 건수·계정 수)를 먼저 말한다","어떤 순서로 처리했는지","마감일을 지켰는지, 밀렸다면 어떻게 만회했는지"]},
+        {q:"부가세·원천세 신고는 어디까지 해봤나요?", a:["직접 신고인지 자료 준비만인지 정확히 구분한다","사용한 프로그램","실수를 막은 장치"]},
+        {q:"금액이 안 맞을 때 어떻게 찾나요?", a:["범위를 좁히는 방법(기간·계정·거래처)을 말한다","실제로 찾아낸 사례","재발 방지"]},
+        {q:"더존이나 ERP 사용 경험을 말해 주세요.", a:["사용한 모듈","내가 하던 입력·조회 범위","배우는 데 걸린 시간"]},
+        {q:"돈을 다루는 일에서 가장 중요한 건 뭔가요?", a:["정확성과 투명성으로 답한다","승인·기록·보고 원칙을 말한다","그 원칙을 지킨 사례"]}
+      ]
+    },
+    {
+      id:"edu", name:"교육·운영·강사", kw:"교육운영", tag:"사람을 남게 만드는 자리",
+      strengths:[
+        {t:"학생을 '붙잡아 두는' 힘", d:"수업만 잘하는 사람보다, 분위기와 숙제·피드백으로 성적과 재등록을 만든 경험이 교육 현장에서 더 세게 읽힙니다."},
+        {t:"학부모 응대 경험", d:"상담·전화·문자 응대로 갈등을 줄인 경험은 운영 직무에서 가장 큰 차별점입니다. '상황-내가 한 말-결과'로 정리하세요."}
+      ],
+      traps:[
+        {t:"'강사'인데 상담·홍보까지", d:"소규모 학원은 강의 외 업무가 붙습니다. 면접에서 '수업 외 업무 비중'을 시간으로 물어보세요."},
+        {t:"기본급이 낮고 성과급 위주인 급여", d:"학생 수에 따라 급여가 흔들리는 구조는 초기 수입이 불안정합니다. 기본급과 산정 방식을 문서로 확인하세요."}
+      ],
+      cheats:[
+        {t:"수업 3단 구성", d:"도입 5분(오늘 목표·지난 시간 확인) → 전개(개념 → 예제 → 직접 풀이) → 정리 5분(스스로 설명하게)."},
+        {t:"오답 관리", d:"틀린 문제에 '틀린 이유' 한 줄을 적게 합니다. 다음 수업 첫 5분에 그 한 줄만 확인합니다."},
+        {t:"학부모 상담 4단", d:"사실(현재 상태) → 원인 → 다음 4주 계획 → 집에서 부탁할 한 가지. 이 순서면 갈등이 줄어듭니다."},
+        {t:"반 규칙", d:"규칙은 세 개까지만, 첫 주에 정해 게시합니다. 규칙이 많으면 지켜지지 않습니다."},
+        {t:"운영 기록", d:"출결·과제·상담을 한 표에 남기면 재등록 상담 때 근거가 됩니다."}
+      ],
+      questions:[
+        {q:"수업에 집중하지 않는 학생을 어떻게 하나요?", a:["원인을 먼저 본다(난이도·관계·환경)","실제로 시도한 방법과 결과","포기하지 않는다는 태도를 보여준다"]},
+        {q:"학부모가 성적이 안 오른다며 항의하면?", a:["사실과 감정을 분리해 끝까지 듣는다","시험·과제 기록으로 현재를 설명한다","다음 계획과 확인 시점을 약속한다"]},
+        {q:"커리큘럼을 직접 짜 본 경험이 있나요?", a:["대상과 기간","단원·평가 구성","결과(성적·만족도)"]},
+        {q:"강의와 운영 업무 중 어느 쪽을 더 잘하나요?", a:["강점을 솔직하게 말한다","둘을 함께 해 본 경험으로 보완한다","회사가 원하는 비중에 맞추겠다고 말한다"]},
+        {q:"성적이 오르지 않는 학생에게 무엇을 하나요?", a:["현재 수준을 진단한다","목표를 작게 쪼갠다","작은 성공을 확인시켜 준다"]}
+      ]
+    },
+    {
+      id:"mkt", name:"마케팅·콘텐츠·SNS", kw:"마케팅", tag:"숫자로 반응을 만드는 자리",
+      strengths:[
+        {t:"숫자로 말할 수 있는 콘텐츠", d:"조회수·저장·클릭·전환 같은 지표로 성과를 말할 수 있으면 마케팅 서류에서 압도적으로 강합니다. 잘된 글 하나의 숫자를 외워 가세요."},
+        {t:"직접 운영해 본 채널", d:"회사 일이 아니어도 내 계정·동아리·소상공인 계정을 운영한 경험은 실무 증거로 인정됩니다. 기간과 팔로워 변화를 함께 쓰세요."}
+      ],
+      traps:[
+        {t:"'SNS 운영'만 있는 공고", d:"업로드만 반복하는 자리일 수 있습니다. 기획·광고 집행·분석까지 하는지 면접에서 확인하세요."},
+        {t:"성과를 '팔로워 수'로만 보는 곳", d:"팔로워는 매출과 직결되지 않습니다. 어떤 지표를 성과로 보는지 물어보면 회사의 수준이 보입니다."}
+      ],
+      cheats:[
+        {t:"지표 네 단계", d:"노출 → 클릭(CTR) → 전환(CVR) → 유지(재방문). 어느 단계가 약한지 먼저 봅니다."},
+        {t:"콘텐츠 한 편의 구조", d:"첫 3초에 결론 또는 문제 제기 → 본문은 한 가지 메시지 → 마지막에 행동 유도 한 줄."},
+        {t:"A/B 테스트", d:"한 번에 한 가지(제목·이미지·버튼)만 바꿉니다. 두 개를 같이 바꾸면 무엇이 효과였는지 알 수 없습니다."},
+        {t:"광고 예산", d:"작게 시작해 전환당 비용을 확인한 뒤 늘립니다. 처음부터 크게 잡는 것이 가장 흔한 실수입니다."},
+        {t:"보고 4줄", d:"목표 → 한 일 → 숫자 → 다음 액션. 이 네 줄이면 상사가 바로 판단합니다."}
+      ],
+      questions:[
+        {q:"최근에 만든 콘텐츠 중 가장 잘된 것과 그 이유는?", a:["지표를 숫자로 먼저 말한다","왜 잘됐다고 보는지(가설)","다음에 반복할 방법"]},
+        {q:"기획부터 발행까지 과정을 설명해 주세요.", a:["목표 설정","제작·검수","발행 후 반응 확인과 다음 수정"]},
+        {q:"광고비 대비 성과를 본 적 있나요?", a:["예산과 기간","지표(클릭당 비용·전환당 비용)","개선한 것"]},
+        {q:"우리 브랜드의 톤을 어떻게 잡겠나요?", a:["고객·경쟁사 분석","톤을 세 단어로 정의","첫 2주 콘텐츠 예시 제안"]},
+        {q:"팔로워가 정체되면 무엇을 먼저 보나요?", a:["유입 경로 확인","콘텐츠 유형별 반응 비교","저장·공유 같은 질 지표 확인"]}
+      ]
+    },
+    {
+      id:"pub", name:"출판·에디터·기획", kw:"에디터", tag:"읽히게 다듬는 자리",
+      strengths:[
+        {t:"읽히는 문장으로 다듬는 힘", d:"원고를 다듬어 본 경험은 샘플 한 편으로 증명됩니다. 짧은 교정 전/후를 만들어 지원서에 붙이세요."},
+        {t:"기획안을 쓸 수 있다", d:"주제·독자·목차·분량을 한 장으로 정리한 경험은 출판·콘텐츠 기획의 핵심입니다."}
+      ],
+      traps:[
+        {t:"'글 잘 쓰는 사람'만 찾는 공고", d:"기획·교정·관리 업무가 빠져 있으면 실제 업무는 홍보 글쓰기일 수 있습니다. 담당업무를 확인하세요."},
+        {t:"원고 단가만 있고 지급 시점이 없는 공고", d:"프리랜서 원고를 섞는 자리라면 단가와 지급 시점을 문서로 확인해야 합니다."}
+      ],
+      cheats:[
+        {t:"교정 3단", d:"① 사실(숫자·고유명사) ② 문장(길이·주술) ③ 표기(맞춤법·띄어쓰기). 순서를 바꾸면 같은 원고를 두 번 읽게 됩니다."},
+        {t:"기획안 한 장", d:"독자 → 왜 지금 → 무엇을 → 어떻게(목차) → 분량·일정."},
+        {t:"제목 짓기", d:"독자가 얻는 것을 앞에, 궁금증을 뒤에. 30자 안으로."},
+        {t:"일정 관리", d:"취재-집필-교정-디자인-인쇄를 역산하고, 각 단계 앞에 하루 여유를 둡니다."},
+        {t:"저자 응대", d:"수정 요청은 '왜'와 함께 문서로. 구두로만 하면 나중에 기억이 달라집니다."}
+      ],
+      questions:[
+        {q:"기획-취재-교정 과정을 설명해 주세요.", a:["각 단계에서 내가 한 일","판단 기준","결과물"]},
+        {q:"마감이 촉박할 때 어떻게 하나요?", a:["일정을 역산해 미리 알린다","품질을 지킬 부분과 줄일 부분을 정한다","실제 사례"]},
+        {q:"어떤 주제를 오래 읽어 왔나요?", a:["구체적인 매체·책","내 관점","지원하는 매체와의 연결"]},
+        {q:"원고 분량을 줄여야 할 때 무엇을 버리나요?", a:["독자에게 덜 중요한 것부터","구조는 유지","작가와 합의"]},
+        {q:"작가와 의견이 다르면?", a:["근거를 문서로 정리","독자 관점에서 설명","최종 결정권은 존중"]}
+      ]
+    },
+    {
+      id:"sales", name:"영업·CS·고객지원", kw:"고객상담", tag:"사람과 숫자를 동시에 다루는 자리",
+      strengths:[
+        {t:"화난 고객을 진정시킨 경험", d:"클레임 응대 사례 하나를 '상황-내가 한 말-결과'로 정리해 두면 CS 면접의 절반은 끝납니다."},
+        {t:"거절당해도 다시 가는 힘", d:"영업은 거절의 연속입니다. 재접근해서 성사시킨 사례가 있으면 반드시 넣으세요."}
+      ],
+      traps:[
+        {t:"기본급이 낮고 인센티브 위주인 급여", d:"초기 수입이 흔들립니다. 기본급과 지급 조건, 목표 미달 시 처우를 확인하세요."},
+        {t:"'전화 상담'으로 표기된 아웃바운드", d:"표기가 흐리면 실제로는 콜드콜일 수 있습니다. 하루 콜 수와 스크립트 사용 여부를 물어보세요."}
+      ],
+      cheats:[
+        {t:"클레임 4단", d:"공감 → 사실 확인 → 해결책 제시 → 재발 방지. 공감을 건너뛰면 나머지는 들리지 않습니다."},
+        {t:"경청", d:"고객이 말을 마칠 때까지 끊지 않기. 요약해서 되물으면 감정이 절반으로 줄어듭니다."},
+        {t:"거절 후 재접근", d:"거절 사유를 기록하고, 다음 연락에 그 사유를 해결한 정보를 하나 붙입니다."},
+        {t:"상담 기록", d:"누가·무엇을·어떻게·다음에. 네 칸이면 인수인계가 됩니다."},
+        {t:"목표 관리", d:"월 목표를 주 단위로 쪼개고, 매일 남은 숫자를 확인합니다."}
+      ],
+      questions:[
+        {q:"화난 고객을 응대한 경험을 말해 주세요.", a:["상황","내가 한 말","결과(해결·재방문)"]},
+        {q:"실적 압박을 어떻게 견디나요?", a:["목표를 쪼개는 방법","매일의 루틴","유지한 사례"]},
+        {q:"거절당한 고객에게 다시 연락한 적 있나요?", a:["거절 사유","재접근 방법","결과"]},
+        {q:"고객 유형별로 응대를 바꾸나요?", a:["유형을 나누는 기준","유형별 대응","사례"]},
+        {q:"CS와 영업 중 어느 쪽이 맞나요?", a:["강점을 솔직하게","둘의 연결(응대가 재구매로)","회사가 원하는 쪽에 맞추겠다"]}
+      ]
+    },
+    {
+      id:"it", name:"IT·데이터·개발", kw:"개발자", tag:"만든 것으로 증명하는 자리",
+      strengths:[
+        {t:"만든 것을 보여줄 수 있다", d:"IT 직군은 말보다 결과물입니다. 깃허브·노션·배포 링크 중 하나는 반드시 있어야 합니다."},
+        {t:"왜 그 기술을 골랐는지", d:"기술 이름 나열보다 선택 이유와 대안을 말할 수 있어야 실무자로 보입니다."}
+      ],
+      traps:[
+        {t:"한 사람에게 기획·개발·운영을 다 맡기는 공고", d:"'연봉 협의'에 직무가 여러 개면 성장이 어렵습니다. 팀 구성과 코드 리뷰 여부를 물어보세요."},
+        {t:"'주니어'인데 경력 3년을 요구하는 공고", d:"직무명과 요건이 어긋나면 실제로는 경력자만 뽑는 자리일 수 있습니다."}
+      ],
+      cheats:[
+        {t:"포트폴리오 세 개", d:"① 내가 만든 것 ② 협업한 것 ③ 실패하고 고친 것. 세 번째가 가장 강합니다."},
+        {t:"README 4줄", d:"무엇을 · 왜 · 어떻게 실행 · 어디까지 했는지. 실행 방법이 없으면 아무도 안 봅니다."},
+        {t:"기술 면접", d:"모르는 것은 모른다고 하고, 어떻게 알아볼지 말합니다. 추측을 사실처럼 말하면 신뢰를 잃습니다."},
+        {t:"데이터 직무", d:"SQL(조인·집계) → 시각화 → 지표 해석 순으로 준비. 도구보다 질문이 중요합니다."},
+        {t:"배포", d:"내 컴퓨터에서만 되는 것은 증명이 약합니다. 무료 호스팅이라도 링크를 만드세요."}
+      ],
+      questions:[
+        {q:"최근에 만든 것을 설명해 주세요.", a:["문제 정의","내 역할","결과와 배운 점"]},
+        {q:"그 기술을 왜 골랐나요?", a:["대안과 비교","당시의 제약(시간·비용)","지금 다시 한다면"]},
+        {q:"버그를 찾은 경험을 말해 주세요.", a:["증상","범위를 좁힌 방법","원인과 수정"]},
+        {q:"협업은 어떻게 했나요?", a:["도구(깃·이슈·리뷰)","역할 분담","의견이 갈렸을 때"]},
+        {q:"모르는 기술을 요구받으면?", a:["모른다고 말한다","어떻게 익힐지 계획을 말한다","빠르게 익힌 실제 사례"]}
+      ]
+    }
+  ];
+
+  var CUSTOM_ROLE = {
+    id:"custom", name:"직접 입력한 직군", kw:"", tag:"공고문의 단어를 그대로 쓰는 자리",
+    strengths:[
+      {t:"공고문의 단어를 그대로 쓰기", d:"직군 이름은 회사마다 다릅니다. 지원하는 공고의 담당업무 문장에서 명사 3~4개를 뽑아 이력서에 그대로 쓰면 서류 검색에 걸릴 확률이 올라갑니다."},
+      {t:"비슷한 직무명으로 넓게 검색", d:"같은 일을 '운영', '관리', '지원', '기획' 등으로 다르게 부릅니다. 검색어를 2~3개로 바꿔 가며 같은 공고를 만나는지 확인하세요."}
+    ],
+    traps:[
+      {t:"직무명만 있고 담당업무가 없는 공고", d:"직무가 흐리면 실제 업무는 따로 있을 수 있습니다. 면접에서 하루 일과를 시간 단위로 물어보세요."},
+      {t:"연봉·고용형태 표기가 없는 공고", d:"'회사 내규'만 있으면 계약직·프리랜서일 수 있습니다. 근로계약서에 고용형태를 적어 달라고 요청하세요."}
+    ],
+    cheats:[
+      {t:"검색어 3개", d:"내 직군을 부르는 이름을 세 개 적어 두고 사이트마다 돌아가며 검색합니다."},
+      {t:"이력서 상단 3줄", d:"직무명 → 경력 연차 → 가장 큰 성과 숫자. 채용담당자는 여기까지만 읽고 결정하는 경우가 많습니다."},
+      {t:"면접 답변 3단", d:"결론 → 근거(숫자·사례) → 그래서 회사에 무엇을 줄 수 있는지."},
+      {t:"증거물 하나", d:"말로만 하는 강점은 약합니다. 문서·표·링크·사진 중 하나로 남기세요."}
+    ],
+    questions:[
+      {q:"자기소개를 1분으로 해 주세요.", a:["지금 하는 일 한 줄","가장 큰 성과 하나(숫자)","이 회사에서 하고 싶은 일"]},
+      {q:"왜 이 직무로 오려고 하나요?", a:["계기(구체적 사건)","준비한 것","앞으로의 방향"]},
+      {q:"본인의 강점과 약점은?", a:["강점은 증거와 함께","약점은 실제로 줄이려는 노력과 함께","과장하지 않는다"]},
+      {q:"의견이 갈렸을 때 어떻게 했나요?", a:["상대 주장을 먼저 정리","기준을 세워 비교","결과와 배운 점"]},
+      {q:"5년 뒤 어떤 모습이면 좋겠나요?", a:["직무 깊이에 대한 목표","회사 안에서의 역할","현실적인 단계"]}
+    ]
+  };
+
+  var SKILL_INFO = {
+    "컴활/엑셀":{short:"엑셀 실무", t:"엑셀·문서 실무 즉시 투입", d:"정산·집계·보고서를 함수로 처리할 수 있다는 뜻이라 사무·경리·운영 직무에서 서류 단계부터 강합니다."},
+    "전산회계/세무":{short:"회계 자격", t:"회계 자격 + 실무 신호", d:"계정과목과 신고 흐름을 안다는 신호입니다. 경리·회계 공고에서 서류 통과율이 가장 크게 오르는 항목입니다."},
+    "운전면허":{short:"운전 가능", t:"외근·현장 대응 가능", d:"지점 순회·배송·현장 지원이 있는 공고에서 실질 가점이 됩니다. '운전 가능'은 우대사항에 자주 나옵니다."},
+    "워드/MOS":{short:"문서 서식", t:"문서 서식·편집 정확도", d:"공문·보고서 서식을 정확히 다루는 사람은 공공·교육·총무 쪽에서 특히 환영받습니다."},
+    "어학(토익 등)":{short:"외국어", t:"외국어 자료·응대", d:"해외 자료 번역·외국인 응대가 있는 공고에서 차별점이 됩니다. 점수보다 '무엇을 할 수 있는지'로 쓰세요."},
+    "관련 전공":{short:"전공 지식", t:"전공과 직무의 연결", d:"전공이 직무와 맞으면 '왜 이 일인지'가 자연스러워집니다. 배운 과목 중 실무와 닿는 것 하나를 골라 쓰세요."},
+    "없음":{short:"증거물", t:"자격증 대신 '증거'를 만들 차례", d:"자격증이 없으면 짧은 교육 수료·산출물·실습 기록으로 대신합니다. 무자격 방어 답변은 아래 면접 섹션에 준비해 두었습니다."}
+  };
+
+  var AGE_INFO = {
+    "20대 초반":{t:"빠른 습득과 긴 성장 구간", d:"경력이 짧다는 약점은 '배우는 속도'로 뒤집습니다. 새 업무를 며칠 만에 익힌 사례를 하나 준비하세요."},
+    "20대 중후반":{t:"실무 감각 + 적응력", d:"첫 직장에서 맡은 일의 범위를 숫자로 정리하면 '오래 일할 사람'으로 보입니다."},
+    "30대 초반":{t:"한 분야를 파고든 시기", d:"여러 일을 해봤다면 그중 하나를 골라 깊이를 만들 때입니다. 이력서도 그 하나를 앞세웁니다."},
+    "30대 중후반":{t:"안정성과 후배를 이끄는 힘", d:"실무 + 사람을 챙긴 경험을 함께 쓰면 관리형 포지션으로 넓어집니다."},
+    "40대 이상":{t:"경험의 밀도와 문제 해결", d:"경력이 길수록 '무엇을 오래 했는지'보다 '무엇을 해결했는지'로 압축해야 읽힙니다."}
+  };
+
+  var EDU_TRAPS = {
+    "고졸":{t:"'4년제 필수' 공고는 걸러라", d:"학력 조건이 '대졸 이상'인 공고는 서류에서 잘립니다. '학력무관·초대졸' 필터를 먼저 걸고 지원 수를 늘리는 편이 효율적입니다."},
+    "전문대졸":{t:"'대졸 이상' 문구를 먼저 확인", d:"전문대졸을 '초대졸'로 받는 공고가 많지만 '4년제'를 명시한 곳은 다릅니다. 지원 전에 학력 조건 한 줄을 꼭 확인하세요."},
+    "4년제 대졸":{t:"학력은 무기, 경력이 없으면 활동으로", d:"학력 조건은 통과하니, 교내·대외 활동과 산출물로 '일한 경험'을 채우는 쪽에 시간을 쓰세요."},
+    "대학원 이상":{t:"오버스펙 의심을 미리 지워라", d:"'왜 연구가 아니라 현업인가'를 묻습니다. 그 답을 30초로 준비하지 않으면 서류에서 조용히 밀립니다."}
+  };
+
+  var EXP_TRAPS = {
+    "신입":{t:"'경력 3년 이상' 공고에 시간 쓰지 않기", d:"요건을 채우지 못하면 서류에서 걸러집니다. '신입·경력무관' 필터를 걸고 지원 수를 늘리는 쪽이 빠릅니다."},
+    "1~2년":{t:"'경력 1년' 요건을 정확히 보기", d:"1년 미만 경력이면 '경력 2년 이상'에서 잘릴 수 있습니다. 내 경력 개월 수를 먼저 계산해 두세요."},
+    "3~5년":{t:"'경력 무관' 공고는 급여가 낮다", d:"경력을 요구하지 않는 공고는 대체로 신입 처우입니다. 내 경력에 값을 매기는 공고를 골라야 협상이 됩니다."},
+    "5년 이상":{t:"'팀장급'과 '실무 5년'을 구분", d:"직책이 붙은 공고는 사람 관리 경험을 봅니다. 관리 경험이 없다면 실무 전문직 공고가 승률이 높습니다."}
+  };
+
+  var SALARY = {
+    office:{new:[2400,2700], jun:[2700,3000], mid:[3000,3500], sen:[3500,4200]},
+    acct:{new:[2500,2800], jun:[2800,3200], mid:[3200,3800], sen:[3800,4500]},
+    edu:{new:[2300,2600], jun:[2600,3000], mid:[3000,3500], sen:[3400,4000]},
+    mkt:{new:[2600,3000], jun:[3000,3400], mid:[3300,4000], sen:[4000,5000]},
+    pub:{new:[2400,2700], jun:[2700,3100], mid:[3100,3700], sen:[3700,4500]},
+    sales:{new:[2500,2900], jun:[2900,3400], mid:[3300,4000], sen:[4000,5000]},
+    it:{new:[3000,3500], jun:[3500,4200], mid:[4200,5500], sen:[5500,7000]},
+    custom:{new:[2400,2800], jun:[2700,3100], mid:[3000,3600], sen:[3600,4300]}
+  };
+
+  var SIZE_GUIDE = {
+    "신입":"50~300인 중견·중소, 또는 20~50인 스타트업이 현실적인 1차 목표입니다. 대기업·공공기관은 상·하반기 공채 일정에 맞춰 따로 준비하세요.",
+    "1~2년":"30~300인 규모에서 '직무가 나뉘어 있는 곳'을 우선하세요. 한 사람이 여러 일을 하는 곳은 경력을 쌓기 어렵습니다.",
+    "3~5년":"100~1,000인 중견기업. 팀이 있고 내 자리가 정해진 곳이라야 경력이 값으로 인정됩니다.",
+    "5년 이상":"300인 이상 또는 전문 영역. 직책과 처우 협상 여지가 있는지 면접에서 확인하세요."
+  };
+
+  /* ══════════ 유틸 ══════════ */
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls){ n.className = cls; }
+    if(txt !== undefined && txt !== null){ n.textContent = String(txt); }
+    return n;
+  }
+  function roleById(id){
+    for(var i=0;i<ROLES.length;i++){ if(ROLES[i].id === id){ return ROLES[i]; } }
+    if(id === "custom"){ return CUSTOM_ROLE; }
+    return ROLES[0];
+  }
+  function expKey(exp){
+    if(exp === "신입"){ return "new"; }
+    if(exp === "1~2년"){ return "jun"; }
+    if(exp === "3~5년"){ return "mid"; }
+    return "sen";
+  }
+  function expLabel(exp){
+    if(exp === "신입"){ return "신입"; }
+    if(exp === "1~2년"){ return "1~2년차"; }
+    if(exp === "3~5년"){ return "3~5년차"; }
+    return "5년 이상";
+  }
+  function num(n){
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function pct(n,d){
+    return Math.round((n/d)*100);
+  }
+
+  /* ══════════ 계획 생성 (화면과 분리된 순수 데이터) ══════════ */
+  function planFor(profile){
+    var p = profile || {};
+    var roles = (p.roles || []).slice();
+    if(!roles.length){ roles = ["office"]; }
+    var mainRole = roleById(roles[0]);
+    var mainName = mainRole.name;
+    if(mainRole.id === "custom" && p.customRoles && p.customRoles.length){ mainName = p.customRoles[0]; }
+    var others = [];
+    for(var i=1;i<roles.length;i++){ others.push(roleById(roles[i])); }
+
+    var skills = (p.skills || []).slice();
+    var noSkill = !skills.length;
+    var hasSkill = function(name){ return skills.indexOf(name) >= 0; };
+    var nonePicked = hasSkill("없음") || noSkill;
+    var certSkills = [];
+    for(var s=0;s<skills.length;s++){
+      if(skills[s] !== "없음" && SKILL_INFO[skills[s]]){ certSkills.push(SKILL_INFO[skills[s]]); }
+    }
+
+    var ek = expKey(p.exp || "신입");
+    var band = (SALARY[mainRole.id] || SALARY.custom)[ek];
+    var zone = zoneById(p.zone);
+    var emp = employById(p.employ);
+    var subKw = parseSub(p.subjob);
+    var delta = zone ? zone.delta : 0;
+    var lo = Math.max(2200, band[0] + delta);
+    var hi = Math.max(lo + 200, band[1] + delta);
+
+    /* 한 줄 포지셔닝 */
+    var topSkill = (ek === "new") ? "증거물" : "성과 숫자";
+    if(certSkills.length && certSkills[0].short){ topSkill = certSkills[0].short; }
+    var line = expLabel(p.exp || "신입") + " " + mainName + " · " + topSkill;
+    if(subKw.length){ line += " · '" + subKw[0] + "'"; }
+
+    var sub = "서류에서 '바로 맡길 수 있는 사람'으로 읽히게 만드는 것이 목표입니다. 아래 세 줄을 이력서 상단과 면접 첫 답에 그대로 쓰세요.";
+    if(noSkill || hasSkill("없음")){
+      sub = "자격증이 없으니 '증거'로 증명하는 전략입니다. 배운 것·해본 것·만들어 본 것 중 남는 것을 하나 정해 두세요.";
+    }
+    if(p.exp === "신입"){
+      sub = "경력이 없다는 사실은 바꿀 수 없으니, '배운 것 + 첫 3개월 계획'으로 승부합니다. 지원 수를 먼저 확보하세요.";
+    }
+    if(emp.id === "part"){
+      sub = "짧은 기간에도 '남는 것'을 만드는 사람으로 포지셔닝합니다. 시간 약속과 기록을 앞세우세요.";
+    } else if(emp.id === "contract"){
+      sub = "계약 기간 안에 무엇을 끝낼 수 있는지로 말하는 전략입니다. 기간 → 성과 → 다음 단계 순으로 정리하세요.";
+    }
+
+    /* 희망 급여 */
+    var wish = null;
+    if(p.salary === "nego"){
+      wish = {nego:true, label:"협의 가능"};
+    } else if(p.salary && p.salary !== "auto"){
+      var sp = String(p.salary).split("-");
+      var wl = parseInt(sp[0],10), wh = parseInt(sp[1],10);
+      if(!isNaN(wl) && !isNaN(wh)){
+        wish = {lo:wl, hi:wh, label:(p.salaryLabel || (num(wl) + " ~ " + num(wh) + "만 원"))};
+      }
+    }
+    var advice = "";
+    if(wish && wish.nego){
+      advice = "'협의'로 두면 면접에서 먼저 숫자를 묻습니다. 이력서에는 '희망 연봉: 협의(시장가 기준)'처럼 한 줄은 적어 두는 편이 낫습니다.";
+    } else if(wish){
+      if(wish.lo > hi){
+        advice = "희망 하한(" + num(wish.lo) + "만 원)이 시장 어림 상한보다 높습니다. 그 범위 공고는 경력·자격 요건이 높으니 지원 전에 요건을 먼저 확인하세요.";
+      } else if(wish.hi >= 9000){
+        advice = "희망을 '이상'으로 잡았습니다. 상한이 없으니 협상에서는 시장 상한(" + num(hi) + "만 원)을 근거로 쓰세요.";
+      } else if(wish.hi < lo){
+        advice = "희망 상한(" + num(wish.hi) + "만 원)이 시장 어림 하한보다 낮습니다. 조금 올려 잡아도 지원할 만한 범위입니다.";
+      } else {
+        advice = "희망 범위가 시장 어림값 안에 있습니다. 면접에서는 이 범위의 중간값을 먼저 말하세요.";
+      }
+    }
+
+    /* 강점 */
+    var strengths = [];
+    strengths.push(mainRole.strengths[0]);
+    if(certSkills.length){
+      strengths.push(certSkills[0]);
+      if(certSkills.length > 1){ strengths.push(certSkills[1]); }
+    } else {
+      strengths.push(SKILL_INFO["없음"]);
+    }
+    if(strengths.length < 4 && AGE_INFO[p.age]){ strengths.push(AGE_INFO[p.age]); }
+    if(strengths.length < 4){ strengths.push(mainRole.strengths[1]); }
+    strengths = strengths.slice(0,4);
+
+    /* 함정 */
+    var traps = [mainRole.traps[0]];
+    if(emp.trap){ traps.push(emp.trap); }
+    if(EXP_TRAPS[p.exp]){ traps.push(EXP_TRAPS[p.exp]); }
+    if(EDU_TRAPS[p.edu]){ traps.push(EDU_TRAPS[p.edu]); }
+    if(traps.length < 3){ traps.push(mainRole.traps[1]); }
+    traps = traps.slice(0,4);
+
+    /* 면접 질문 */
+    var questions = [];
+    var base = mainRole.questions.slice(0,4);
+    if(subKw.length){
+      base[3] = {q:"'" + subKw[0] + "' 업무에서 가장 자신 있는 것과, 아직 약한 부분을 말해 주세요.", tag:"세부직무", a:[
+        "가장 자신 있는 한 가지를 사례와 함께 말한다",
+        "약한 부분과 보완 계획을 숨기지 않는다",
+        "첫 달에 어디까지 맡을 수 있는지로 마무리한다"
+      ]};
+    }
+    for(var b=0;b<base.length;b++){ questions.push({q:base[b].q, a:base[b].a, tag:base[b].tag || "직군"}); }
+    questions.push({q:emp.q.q, a:emp.q.a, tag:"고용형태"});
+
+    var cond = [];
+    if(p.exp === "신입"){
+      cond.push({q:"경력이 없는데, 우리 회사에서 바로 무엇을 할 수 있나요?", tag:"신입", a:[
+        "공고의 담당업무 중 이미 해본 것을 두 가지 골라 말한다",
+        "첫 3개월에 배울 순서(업무 흐름 → 도구 → 혼자 처리)를 제시한다",
+        "오래 일할 사람이라는 신호(거주·계획)를 한 줄로 남긴다"
+      ]});
+      cond.push({q:"그동안 무엇을 준비했나요? (전공·활동·알바)", tag:"신입", a:[
+        "기간과 한 일을 구체적으로(수업·프로젝트·아르바이트)",
+        "그 일에서 배운 것을 직무 언어로 바꿔 말한다",
+        "아직 부족한 부분과 채울 계획을 인정하고 말한다"
+      ]});
+    } else {
+      cond.push({q:"지금 회사를 그만두려는 이유가 무엇인가요?", tag:"경력", a:[
+        "전 회사를 비난하지 않는다(사람·문화 평가 금지)",
+        "내가 원하는 것(직무·성장·근무 조건)을 긍정문으로 말한다",
+        "그것이 이 회사에서 가능한 이유로 연결한다"
+      ]});
+      cond.push({q:"이전 회사에서 가장 큰 성과를 숫자로 말해 주세요.", tag:"경력", pri:2, a:[
+        "숫자 하나(기간·규모·비율)를 먼저 제시한다",
+        "내가 한 일과 팀이 한 일을 구분한다",
+        "그 숫자가 회사에 남긴 결과로 마무리한다"
+      ]});
+    }
+    if(nonePicked){
+      cond.push({q:"자격증이 없는데, 그 업무를 감당할 수 있나요?", tag:"자격", a:[
+        "자격증 대신 무엇으로 증명했는지(실습·교육·산출물) 말한다",
+        "짧은 교육·자격 취득 일정을 구체적으로 제시한다",
+        "핵심 업무는 이미 해봤다는 근거를 하나 붙인다"
+      ]});
+    } else {
+      cond.push({q:"자격증 말고, 실제로 해본 경험을 말해 주세요.", tag:"자격", a:[
+        "자격증은 기본이고 실무 사례가 핵심이라고 말한다",
+        "업무에 적용한 구체적 사례 하나",
+        "아직 부족한 부분은 무엇을 배우는 중인지"
+      ]});
+    }
+    if(p.age === "40대 이상"){
+      cond.push({q:"연령이 있는데, 젊은 동료와 일하는 데 문제없나요?", tag:"연령", a:[
+        "오래 해온 일의 밀도를 먼저 말한다(무엇을 몇 년)",
+        "후배·신입을 가르친 경험을 사례로 말한다",
+        "새 도구·시스템을 최근에 익힌 사례로 마무리한다"
+      ]});
+    } else if(p.age === "30대 중후반"){
+      cond.push({q:"왜 하필 지금 이직인가요?", tag:"연령", a:[
+        "지금인 이유(정체·방향)를 한 문장으로",
+        "그동안 준비한 것을 구체적으로",
+        "이 회사에서의 5년 그림으로 마무리한다"
+      ]});
+    }
+    if(p.edu === "고졸"){
+      cond.push({q:"학력보다 무엇으로 본인을 증명할 수 있나요?", tag:"학력", a:[
+        "결과물·숫자·경험으로 답한다(학력 변명 금지)",
+        "학력 제한이 없는 공고를 골랐다는 판단을 말한다",
+        "현장에서 배우는 속도를 사례로 보여준다"
+      ]});
+    } else if(p.edu === "대학원 이상"){
+      cond.push({q:"연구가 아니라 현업을 선택한 이유는?", tag:"학력", a:[
+        "현업에서 풀고 싶은 문제를 구체적으로",
+        "연구 경험이 실무에 주는 것(데이터·검증)",
+        "오버스펙이 아니라 오래 일할 사람임을 말한다"
+      ]});
+    }
+    var front = [], back = [];
+    for(var c=0;c<cond.length;c++){
+      if(cond[c].pri === 2){ back.push(cond[c]); } else { front.push(cond[c]); }
+    }
+    for(var c2=0;c2<front.length && questions.length<8;c2++){ questions.push(front[c2]); }
+    for(var c3=0;c3<back.length && questions.length<8;c3++){ questions.push(back[c3]); }
+
+    /* 치트시트 */
+    var cheats = mainRole.cheats.slice(0,5);
+
+    return {
+      mainRole:mainRole,
+      otherRoles:others,
+      line:line,
+      sub:sub,
+      strengths:strengths,
+      traps:traps,
+      salary:{lo:lo, hi:hi, region:(zone ? zone.name : "전국"), exp:expLabel(p.exp || "신입"), wish:wish, advice:advice,
+        empNote:(emp.id === "part" ? "연봉 범위는 정규직 기준입니다. 시급·일급은 월 환산(시급×209시간)으로 비교하세요."
+          : (emp.id === "contract" ? "계약직은 기간과 재계약 조건이 급여만큼 중요합니다. 계약서 조건을 함께 보세요." : ""))},
+      zone:zone,
+      emp:emp,
+      subKw:subKw,
+      origin:p.origin || "",
+      mainName:mainName,
+      size:SIZE_GUIDE[p.exp] || SIZE_GUIDE["신입"],
+      questions:questions,
+      cheats:cheats,
+      skillCount:certSkills.length
+    };
+  }
+
+  /* ══════════ 온보딩 화면 ══════════ */
+  var draft = {
+    roles:[], customRoles:[], age:"", edu:"", exp:"",
+    skills:[], customSkills:[], zone:"", origin:"", employ:"full", subjob:"", salary:"auto"
+  };
+  var profile = null;
+
+  function chipButton(label, pressed, onTap, small){
+    var b = el("button", "chip" + (small ? " sm" : ""));
+    b.type = "button";
+    b.textContent = label;
+    b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.addEventListener("click", onTap);
+    return b;
+  }
+
+  function renderChips(){
+    var host = document.getElementById("roles");
+    host.textContent = "";
+    ROLES.forEach(function(r){
+      var on = draft.roles.indexOf(r.id) >= 0;
+      host.appendChild(chipButton(r.name, on, function(){
+        toggleIn(draft.roles, r.id);
+        renderChips();
+        renderPicked();
+      }));
+    });
+
+    var ahost = document.getElementById("ages");
+    ahost.textContent = "";
+    AGES.forEach(function(v){
+      ahost.appendChild(chipButton(v, draft.age === v, function(){
+        draft.age = (draft.age === v) ? "" : v;
+        renderChips();
+      }));
+    });
+
+    var ehost = document.getElementById("edus");
+    ehost.textContent = "";
+    EDUS.forEach(function(v){
+      ehost.appendChild(chipButton(v, draft.edu === v, function(){
+        draft.edu = (draft.edu === v) ? "" : v;
+        renderChips();
+      }));
+    });
+
+    var xhost = document.getElementById("exps");
+    xhost.textContent = "";
+    EXPS.forEach(function(v){
+      xhost.appendChild(chipButton(v, draft.exp === v, function(){
+        draft.exp = (draft.exp === v) ? "" : v;
+        renderChips();
+      }));
+    });
+
+    var shost = document.getElementById("skills");
+    shost.textContent = "";
+    SKILLS.forEach(function(v){
+      var on = draft.skills.indexOf(v) >= 0;
+      shost.appendChild(chipButton(v, on, function(){
+        if(v === "없음"){
+          draft.skills = on ? [] : ["없음"];
+        } else {
+          toggleIn(draft.skills, v);
+          var idx = draft.skills.indexOf("없음");
+          if(idx >= 0){ draft.skills.splice(idx,1); }
+        }
+        renderChips();
+        renderPicked();
+      }, true));
+    });
+
+    var mhost = document.getElementById("employs");
+    mhost.textContent = "";
+    EMPLOY.forEach(function(e){
+      mhost.appendChild(chipButton(e.name, draft.employ === e.id, function(){
+        draft.employ = e.id;
+        renderChips();
+      }, true));
+    });
+
+    var zhost = document.getElementById("zones");
+    zhost.textContent = "";
+    ZONES.forEach(function(z){
+      zhost.appendChild(chipButton(z.name, draft.zone === z.id, function(){
+        draft.zone = (draft.zone === z.id) ? "" : z.id;
+        renderChips();
+      }, true));
+    });
+  }
+
+  function toggleIn(list, v){
+    var i = list.indexOf(v);
+    if(i >= 0){ list.splice(i,1); } else { list.push(v); }
+  }
+
+  function renderPicked(){
+    var rp = document.getElementById("roles-picked");
+    rp.textContent = "";
+    draft.roles.forEach(function(id, i){
+      var r = roleById(id);
+      var t = el("span", "tag-x", (i === 0 ? "주 · " : "") + r.name);
+      var x = el("button", null, "×");
+      x.type = "button";
+      x.setAttribute("aria-label", r.name + " 빼기");
+      x.addEventListener("click", function(){
+        draft.roles.splice(draft.roles.indexOf(id),1);
+        renderChips(); renderPicked();
+      });
+      t.appendChild(x);
+      rp.appendChild(t);
+    });
+    draft.customRoles.forEach(function(name){
+      var t = el("span", "tag-x", name);
+      var x = el("button", null, "×");
+      x.type = "button";
+      x.addEventListener("click", function(){
+        draft.customRoles.splice(draft.customRoles.indexOf(name),1);
+        renderChips(); renderPicked();
+      });
+      t.appendChild(x);
+      rp.appendChild(t);
+    });
+
+    var sp = document.getElementById("skills-picked");
+    sp.textContent = "";
+    draft.customSkills.forEach(function(name){
+      var t = el("span", "tag-x", name);
+      var x = el("button", null, "×");
+      x.type = "button";
+      x.addEventListener("click", function(){
+        draft.customSkills.splice(draft.customSkills.indexOf(name),1);
+        renderPicked();
+      });
+      t.appendChild(x);
+      sp.appendChild(t);
+    });
+  }
+
+  function addCustom(inputId, list){
+    var input = document.getElementById(inputId);
+    var v = (input.value || "").replace(/\s+/g," ").trim();
+    if(!v){ return; }
+    if(v.length > 20){ v = v.slice(0,20); }
+    if(list.indexOf(v) < 0){ list.push(v); }
+    input.value = "";
+    renderChips(); renderPicked();
+  }
+
+  function updateSubHint(){
+    var hi = document.getElementById("subjob-hint");
+    if(!hi){ return; }
+    var ks = parseSub(draft.subjob);
+    if(ks.length){ hi.textContent = "검색어와 면접 질문에 반영: " + ks.join(" · "); }
+    else { hi.textContent = "세부 직무를 비워 두면 직군 이름으로만 검색합니다."; }
+  }
+
+  /* ══════════ 보드 렌더 ══════════ */
+  function renderProfileChips(p){
+    var host = document.getElementById("prof");
+    host.textContent = "";
+    var parts = [];
+    var roles = (p.roles || []).filter(function(id){ return id !== "custom"; }).map(function(id){ return roleById(id).name; });
+    roles = roles.concat(p.customRoles || []);
+    if(roles.length){ parts.push(roles.join(" · ")); }
+    if(p.age){ parts.push(p.age); }
+    if(p.edu){ parts.push(p.edu); }
+    if(p.exp){ parts.push("경력 " + p.exp); }
+    var sk = (p.skills || []).slice();
+    var cs = (p.customSkills || []).slice();
+    if(sk.length || cs.length){ parts.push(sk.concat(cs).join(" · ")); }
+    var subs = parseSub(p.subjob);
+    if(subs.length){ parts.push("직무 " + subs.join("·")); }
+    var emp = employById(p.employ);
+    if(emp){ parts.push(emp.name); }
+    var z = zoneById(p.zone);
+    if(z){ parts.push(z.name + (p.origin ? " · " + p.origin : "")); }
+    parts.forEach(function(v){
+      var s = el("span", null);
+      s.textContent = v;
+      host.appendChild(s);
+    });
+    if(!parts.length){ host.appendChild(el("span", null, "조건 없음")); }
+  }
+
+  function renderPosition(plan){
+    document.getElementById("pos-line").textContent = plan.line;
+    document.getElementById("pos-sub").textContent = plan.sub;
+
+    var body = document.getElementById("pos-body");
+    body.textContent = "";
+
+    var g1 = el("div", "grp");
+    var h1 = el("h4", null);
+    var d1 = el("span", "dot");
+    d1.style.background = "var(--teal)";
+    h1.appendChild(d1);
+    h1.appendChild(document.createTextNode("강점 어필 포인트"));
+    g1.appendChild(h1);
+    plan.strengths.forEach(function(s, i){
+      var row = el("div", "li");
+      var k = el("span", "k", String(i+1));
+      k.style.background = "var(--teal-bg)";
+      k.style.color = "var(--teal)";
+      var wrap = el("span");
+      wrap.appendChild(el("span", "t", s.t));
+      wrap.appendChild(el("span", "d", s.d));
+      row.appendChild(k);
+      row.appendChild(wrap);
+      g1.appendChild(row);
+    });
+    body.appendChild(g1);
+
+    var g2 = el("div", "grp");
+    var h2 = el("h4", null);
+    var d2 = el("span", "dot");
+    d2.style.background = "var(--or)";
+    h2.appendChild(d2);
+    h2.appendChild(document.createTextNode("피해야 할 공고 함정"));
+    g2.appendChild(h2);
+    plan.traps.forEach(function(s){
+      var row = el("div", "li");
+      var k = el("span", "k", "!");
+      k.style.background = "var(--or-bg)";
+      k.style.color = "var(--or)";
+      var wrap = el("span");
+      wrap.appendChild(el("span", "t", s.t));
+      wrap.appendChild(el("span", "d", s.d));
+      row.appendChild(k);
+      row.appendChild(wrap);
+      g2.appendChild(row);
+    });
+    body.appendChild(g2);
+
+    var sal = el("div", "sal");
+    sal.appendChild(el("div", "amt", num(plan.salary.lo) + " ~ " + num(plan.salary.hi) + "만 원"));
+    var note = el("div", "note");
+    note.textContent = plan.salary.region + " · " + plan.salary.exp + " 기준 어림 범위입니다. 지금 열어 본 공고의 표기 연봉과 비교해 목표선을 정하세요. 같은 직무라도 기업 규모에 따라 차이가 큽니다.";
+    sal.appendChild(note);
+    if(plan.salary.wish){
+      var wl = el("div", "note");
+      wl.style.marginTop = "7px";
+      wl.appendChild(el("b", null, "내 희망 " + plan.salary.wish.label));
+      wl.appendChild(document.createTextNode(" — " + plan.salary.advice));
+      sal.appendChild(wl);
+    }
+    if(plan.salary.empNote){
+      var en = el("div", "note");
+      en.style.marginTop = "7px";
+      en.textContent = plan.salary.empNote;
+      sal.appendChild(en);
+    }
+    var size = el("div", "size");
+    size.appendChild(el("b", null, "목표 기업 규모 "));
+    size.appendChild(document.createTextNode(plan.size));
+    sal.appendChild(size);
+    body.appendChild(sal);
+  }
+
+  function renderQuestions(plan){
+    var host = document.getElementById("qs");
+    host.textContent = "";
+    plan.questions.forEach(function(item, i){
+      var d = el("details", "q");
+      var s = el("summary");
+      s.appendChild(el("span", "num", String(i+1 < 10 ? "0" + (i+1) : i+1)));
+      var t = el("span", "qs-t");
+      t.appendChild(document.createTextNode(item.q));
+      if(item.tag){ t.appendChild(el("span", "q-tag", item.tag)); }
+      s.appendChild(t);
+      s.appendChild(el("span", "arw", "▾"));
+      d.appendChild(s);
+      var body = el("div", "q-body");
+      var ol = el("ol");
+      item.a.forEach(function(line){ ol.appendChild(el("li", null, line)); });
+      body.appendChild(ol);
+      d.appendChild(body);
+      host.appendChild(d);
+    });
+    document.getElementById("q-sub").textContent = "내 경력·자격증·연령대에 맞춰 " + plan.questions.length + "개를 골랐습니다. 눌러서 답변 순서를 확인하세요.";
+    var qn = document.getElementById("q-count");
+    if(qn){ qn.textContent = String(plan.questions.length); }
+  }
+
+  function renderCheats(plan){
+    var host = document.getElementById("cheats");
+    host.textContent = "";
+    plan.cheats.forEach(function(c, i){
+      var box = el("div", "cheat");
+      box.appendChild(el("div", "n", String(i+1 < 10 ? "0" + (i+1) : i+1)));
+      box.appendChild(el("div", "t", c.t));
+      box.appendChild(el("div", "d", c.d));
+      host.appendChild(box);
+    });
+    var sub = document.getElementById("c-sub");
+    var name = plan.mainName;
+    if(plan.otherRoles.length){
+      sub.textContent = name + " 기준입니다. " + plan.otherRoles.map(function(r){ return r.name; }).join(" · ") + " 내용은 각 직군 공고의 담당업무를 함께 보세요.";
+    } else {
+      sub.textContent = name + " 기준, 첫 주에 바로 쓰는 기본기입니다.";
+    }
+  }
+
+  var SITE_TAIL = {
+    saramin:"검색 결과에서 '지역' 필터를 권역으로 걸어 두세요.",
+    jobkorea:"'지역' 필터를 권역으로 걸고 매일 새 공고만 보세요.",
+    incruit:"지역 필터를 먼저 걸면 통근 가능한 공고만 남습니다.",
+    work24:"지역·학력·임금 필터를 함께 걸어 두면 정확해집니다.",
+    wanted:"'지역' 필터에서 권역을 고르세요.",
+    albamon:"'가까운 순' 정렬로 통근 시간을 먼저 확인하세요."
+  };
+
+  function zoneLine(siteId, zone, origin, subKw){
+    var head = "지역 공략 — ";
+    if(origin){ head += "출발 " + origin + " 기준. "; }
+    var body;
+    if(!zone || zone.id === "any" || !zone.keys.length){
+      body = "지역 제한 없이 전국 공고를 봅니다. 통근 가능 거리만 따로 확인하세요.";
+    } else {
+      body = "'" + zone.keys[0] + "'·'" + zone.keys[1] + "' 같은 동네 이름을 검색어에 함께 넣으세요. " + (SITE_TAIL[siteId] || "");
+    }
+    if(subKw && subKw.length){
+      body += " 세부 키워드 '" + subKw[0] + "'을 붙이면 더 좁혀집니다.";
+    }
+    return head + body;
+  }
+
+  function renderLocation(p, plan){
+    var host = document.getElementById("loc-body");
+    host.textContent = "";
+
+    var z = plan.zone;
+    var emp = plan.emp;
+
+    var r1 = el("div", "lrow");
+    r1.appendChild(el("span", "lk", "기준 위치"));
+    var v1 = el("span", "lv", z ? z.name : "전국");
+    r1.appendChild(v1);
+    host.appendChild(r1);
+
+    if(p.origin){
+      var r2 = el("div", "lrow");
+      r2.appendChild(el("span", "lk", "출발"));
+      r2.appendChild(el("span", "lv", p.origin + " · 지하철 40분 / 버스 50분 안쪽을 1차 범위로 잡으세요."));
+      host.appendChild(r2);
+    }
+
+    var kw = [];
+    kw.push(plan.mainRole.kw || "");
+    if(z && z.keys.length){ kw = kw.concat(z.keys); }
+    if(plan.subKw.length){ kw = kw.concat(plan.subKw); }
+    kw = kw.filter(function(v, i){ return v && kw.indexOf(v) === i; });
+
+    var r3 = el("div", "lrow");
+    r3.appendChild(el("span", "lk", "추천 검색어"));
+    var v3 = el("span", "lv");
+    var ex1 = (z && z.keys.length) ? z.keys[0] : (p.origin || "");
+    var ex2 = plan.subKw.length ? plan.subKw[0] : (plan.mainRole.kw || "");
+    var eg = (ex1 + " " + ex2).replace(/\s+/g, " ").trim();
+    var exText = eg ? (" 두 단어를 붙여 넣어 보세요. (예: '" + eg + "')") : " 사이트 검색창에 아래 단어를 넣어 보세요.";
+    v3.appendChild(document.createTextNode(exText));
+    var kc = el("div", "kchips");
+    kw.forEach(function(v){ kc.appendChild(el("span", null, v)); });
+    v3.appendChild(kc);
+    r3.appendChild(v3);
+    host.appendChild(r3);
+
+    var r4 = el("div", "lrow");
+    r4.appendChild(el("span", "lk", "고용형태"));
+    r4.appendChild(el("span", "lv", emp.name + " — " + emp.note));
+    host.appendChild(r4);
+  }
+
+  function applySiteLinks(p, plan){
+    var ids = (p.roles || []).slice();
+    var custom = (p.customRoles || []).slice();
+    if(!plan){ plan = planFor(p); }
+    var nodes = document.querySelectorAll("#site-list .go");
+    for(var i=0;i<nodes.length;i++){
+      var n = nodes[i];
+      var on = ids.indexOf(n.getAttribute("data-role")) >= 0;
+      if(on){ n.removeAttribute("hidden"); } else { n.setAttribute("hidden",""); }
+    }
+    var notes = document.querySelectorAll("#site-list .go-empty");
+    for(var j=0;j<notes.length;j++){
+      var note = notes[j];
+      if(!ids.length && custom.length){
+        note.textContent = "직접 입력한 직군 \"" + custom[0] + "\" — 위 사이트 검색창에 그대로 넣어 보세요.";
+        note.removeAttribute("hidden");
+      } else if(ids.length){
+        note.textContent = "직접 입력한 직군은 사이트 검색창에 그대로 넣어 보세요.";
+        if(custom.length){ note.removeAttribute("hidden"); } else { note.setAttribute("hidden",""); }
+      } else {
+        note.setAttribute("hidden","");
+      }
+    }
+
+    var cards = document.querySelectorAll("#site-list .site");
+    for(var k=0;k<cards.length;k++){
+      var card = cards[k];
+      var sid = card.getAttribute("data-site");
+      var zn = card.querySelector(".zone-note");
+      if(zn){ zn.textContent = zoneLine(sid, plan.zone, p.origin, plan.subKw); }
+      var pick = plan.emp.sites.indexOf(sid) >= 0;
+      if(pick){ card.classList.add("pick"); } else { card.classList.remove("pick"); }
+    }
+  }
+
+  /* ══════════ 사이트 확인 · 내가 적은 공고 ══════════ */
+  function keysUnder(prefix){
+    var out = [];
+    if(LS){
+      try{
+        for(var i=0;i<LS.length;i++){
+          var k = LS.key(i);
+          if(k && k.indexOf(prefix) === 0){ out.push(k); }
+        }
+      }catch(e){}
+    } else {
+      for(var m in mem){
+        if(Object.prototype.hasOwnProperty.call(mem,m) && m.indexOf(prefix) === 0){ out.push(m); }
+      }
+    }
+    return out;
+  }
+  function sremove(k){
+    try{ if(LS){ LS.removeItem(k); return; } }catch(e){}
+    delete mem[k];
+  }
+  function jobKey(site, id){ return K_JOB + site + "." + id; }
+  function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  function readJobs(site){
+    var pre = K_JOB + site + ".";
+    var keys = keysUnder(pre);
+    var out = [];
+    for(var i=0;i<keys.length;i++){
+      var v = null;
+      try{ v = JSON.parse(sget(keys[i])); }catch(e){ v = null; }
+      if(!v || typeof v !== "object" || !v.c){ continue; }
+      out.push({
+        key: keys[i],
+        id: keys[i].slice(pre.length),
+        c: String(v.c), r: String(v.r || ""), u: String(v.u || ""),
+        m: String(v.m || ""), a: (v.a ? 1 : 0)
+      });
+    }
+    out.sort(function(x,y){ return x.key < y.key ? -1 : (x.key > y.key ? 1 : 0); });
+    return out;
+  }
+  function writeJob(site, id, data){
+    try{ sset(jobKey(site,id), JSON.stringify(data)); }catch(e){}
+  }
+  function cleanUrl(u){
+    var v = String(u || "").replace(/\s+/g, "");
+    if(!v){ return ""; }
+    if(/^https?:\/\//i.test(v)){ return v.slice(0,300); }
+    if(/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(v)){ return ("https://" + v).slice(0,300); }
+    return "";
+  }
+  function renderMine(site){
+    var host = document.querySelector('.mine[data-site="' + site + '"]');
+    if(!host){ return; }
+    host.textContent = "";
+    var items = readJobs(site);
+    for(var i=0;i<items.length;i++){
+      (function(it){
+        var card = el("div", it.a ? "jcard a" : "jcard");
+
+        var top = el("div", "jc-top");
+        var who = el("div", "jc-who");
+        who.appendChild(el("span", "jc-c", it.c));
+        if(it.r){ who.appendChild(el("span", "jc-r", it.r)); }
+        top.appendChild(who);
+
+        var del = el("button", "jc-del", "×");
+        del.type = "button";
+        del.setAttribute("aria-label", it.c + " 카드 지우기");
+        del.addEventListener("click", function(){
+          sremove(it.key);
+          renderMine(site);
+        });
+        top.appendChild(del);
+        card.appendChild(top);
+
+        if(it.m){ card.appendChild(el("p", "jc-memo", it.m)); }
+        if(it.u){
+          var urow = el("div", "jc-url");
+          urow.appendChild(el("span", "jc-url-k", "주소"));
+          urow.appendChild(el("span", "jc-url-v", it.u));
+          card.appendChild(urow);
+        }
+
+        var foot = el("div", "jc-foot");
+        var lab = el("label", "jc-check");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!it.a;
+        cb.addEventListener("change", function(){
+          writeJob(site, it.id, {c:it.c, r:it.r, u:it.u, m:it.m, a:(cb.checked ? 1 : 0)});
+          card.className = cb.checked ? "jcard a" : "jcard";
+        });
+        lab.appendChild(cb);
+        lab.appendChild(el("span", null, "지원함"));
+        foot.appendChild(lab);
+        card.appendChild(foot);
+        host.appendChild(card);
+      })(items[i]);
+    }
+  }
+
+  function bindAdd(card, site){
+    var form = card.querySelector(".addform");
+    if(!form){ return; }
+    var fc = form.querySelector(".f-company");
+    var fr = form.querySelector(".f-role");
+    var fu = form.querySelector(".f-url");
+    var fm = form.querySelector(".f-memo");
+    var ok = form.querySelector(".add-ok");
+    var msg = form.querySelector(".add-msg");
+    var say = function(t){ if(msg){ msg.textContent = t || ""; } };
+    var add = function(){
+      var c = (fc.value || "").replace(/\s+/g, " ").trim();
+      if(!c){ say("회사명을 적어 주세요."); fc.focus(); return; }
+      var raw = (fu.value || "").trim();
+      var u = raw ? cleanUrl(raw) : "";
+      if(raw && !u){ say("주소는 https:// 로 시작하는 주소만 담을 수 있어요."); fu.focus(); return; }
+      writeJob(site, newId(), {
+        c: c.slice(0,60),
+        r: (fr.value || "").replace(/\s+/g, " ").trim().slice(0,60),
+        u: u,
+        m: (fm.value || "").trim().slice(0,300),
+        a: 0
+      });
+      fc.value = ""; fr.value = ""; fu.value = ""; fm.value = "";
+      say("카드에 저장했어요.");
+      renderMine(site);
+    };
+    ok.addEventListener("click", add);
+    var fields = [fc, fr, fu, fm];
+    for(var i=0;i<fields.length;i++){
+      (function(inp){
+        if(!inp){ return; }
+        inp.addEventListener("keydown", function(e){
+          if(e.key === "Enter"){ e.preventDefault(); add(); }
+        });
+      })(fields[i]);
+    }
+  }
+
+  function bindSites(){
+    var cards = document.querySelectorAll("#site-list .site");
+    for(var k=0;k<cards.length;k++){
+      (function(card){
+        var site = card.getAttribute("data-site");
+        var btn = card.querySelector(".done-btn");
+        if(btn){
+          var setOn = function(on){
+            if(on){ card.classList.add("on"); btn.setAttribute("aria-pressed","true"); }
+            else { card.classList.remove("on"); btn.setAttribute("aria-pressed","false"); }
+          };
+          setOn(sget(K_CHECK + site) === "1");
+          btn.addEventListener("click", function(){
+            var on = sget(K_CHECK + site) === "1";
+            sset(K_CHECK + site, on ? "0" : "1");
+            setOn(!on);
+          });
+        }
+        bindAdd(card, site);
+        renderMine(site);
+      })(cards[k]);
+    }
+  }
+
+  /* ══════════ 탭 ══════════ */
+  var panels = {
+    jobs: document.getElementById("panel-jobs"),
+    core: document.getElementById("panel-core")
+  };
+  function showTab(name){
+    if(!panels[name]){ name = "jobs"; }
+    var tabs = document.querySelectorAll(".tabs .tab");
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].setAttribute("aria-selected", tabs[i].getAttribute("data-tab") === name ? "true" : "false");
+    }
+    for(var k in panels){
+      if(!Object.prototype.hasOwnProperty.call(panels,k)){ continue; }
+      if(k === name){ panels[k].removeAttribute("hidden"); }
+      else { panels[k].setAttribute("hidden",""); }
+    }
+    try{ sessionStorage.setItem(TAB_KEY, name); }catch(e){}
+  }
+
+  /* ══════════ 화면 전환 ══════════ */
+  function showBoard(p){
+    profile = p;
+    var plan = planFor(p);
+    renderProfileChips(p);
+    renderPosition(plan);
+    renderQuestions(plan);
+    renderCheats(plan);
+    renderLocation(p, plan);
+    applySiteLinks(p, plan);
+    document.getElementById("screen-intro").setAttribute("hidden","");
+    var board = document.getElementById("screen-board");
+    board.removeAttribute("hidden");
+    document.body.setAttribute("data-screen", "board");
+    board.classList.remove("fade");
+    void board.offsetWidth;
+    board.classList.add("fade");
+    window.scrollTo(0,0);
+  }
+
+  function showIntro(){
+    document.getElementById("screen-board").setAttribute("hidden","");
+    document.getElementById("screen-intro").removeAttribute("hidden");
+    document.body.removeAttribute("data-screen");
+    window.scrollTo(0,0);
+  }
+
+  function validate(){
+    var msg = "";
+    if(!draft.roles.length && !draft.customRoles.length){ msg = "원하는 직군을 하나 이상 골라 주세요."; }
+    else if(!draft.age){ msg = "연령대를 골라 주세요."; }
+    else if(!draft.edu){ msg = "학력을 골라 주세요."; }
+    else if(!draft.exp){ msg = "경력을 골라 주세요."; }
+    else if(!draft.zone){ msg = "어느 위치 기준으로 볼지 권역을 골라 주세요."; }
+    var w = document.getElementById("warn");
+    w.textContent = msg;
+    return !msg;
+  }
+
+  function snapshotDraft(){
+    var roles = draft.roles.slice();
+    var customs = draft.customRoles.slice();
+    if(!roles.length && customs.length){ roles = ["custom"]; }
+    var sel = document.getElementById("salary");
+    var salLabel = sel && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex].text : "";
+    return {
+      roles: roles,
+      customRoles: customs,
+      age: draft.age,
+      edu: draft.edu,
+      exp: draft.exp,
+      skills: draft.skills.slice(),
+      customSkills: draft.customSkills.slice(),
+      zone: draft.zone,
+      origin: draft.origin,
+      employ: draft.employ,
+      subjob: draft.subjob,
+      salary: draft.salary,
+      salaryLabel: salLabel
+    };
+  }
+
+  function saveProfile(p){
+    try{ sset(K_PROFILE, JSON.stringify(p)); }catch(e){}
+  }
+
+  function loadProfile(){
+    var raw = sget(K_PROFILE);
+    if(!raw){ return null; }
+    var p = null;
+    try{ p = JSON.parse(raw); }catch(e){ return null; }
+    if(!p || typeof p !== "object"){ return null; }
+    if(!p.roles || !p.roles.length){ return null; }
+    return p;
+  }
+
+  function draftFromProfile(p){
+    draft.roles = (p.roles || []).filter(function(id){ return id !== "custom"; });
+    draft.customRoles = (p.customRoles || []).slice();
+    draft.age = p.age || "";
+    draft.edu = p.edu || "";
+    draft.exp = p.exp || "";
+    draft.skills = (p.skills || []).slice();
+    draft.customSkills = (p.customSkills || []).slice();
+    draft.zone = p.zone || "";
+    draft.origin = p.origin || "";
+    draft.employ = p.employ || "full";
+    draft.subjob = p.subjob || "";
+    draft.salary = p.salary || "auto";
+    renderChips();
+    renderPicked();
+    var oi = document.getElementById("origin");
+    var si = document.getElementById("subjob");
+    var ss = document.getElementById("salary");
+    if(oi){ oi.value = draft.origin; }
+    if(si){ si.value = draft.subjob; }
+    if(ss){ ss.value = draft.salary; }
+    updateSubHint();
+  }
+
+  /* ══════════ 초기화 ══════════ */
+  function init(){
+    renderChips();
+    renderPicked();
+    bindSites();
+
+    var tabBtns = document.querySelectorAll(".tabs .tab");
+    for(var ti=0;ti<tabBtns.length;ti++){
+      tabBtns[ti].addEventListener("click", function(){
+        showTab(this.getAttribute("data-tab"));
+      });
+    }
+
+    document.getElementById("role-add").addEventListener("click", function(){ addCustom("role-custom", draft.customRoles); });
+    document.getElementById("role-custom").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); addCustom("role-custom", draft.customRoles); }
+    });
+    document.getElementById("skill-add").addEventListener("click", function(){ addCustom("skill-custom", draft.customSkills); });
+    document.getElementById("skill-custom").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); addCustom("skill-custom", draft.customSkills); }
+    });
+
+    document.getElementById("origin").addEventListener("input", function(e){ draft.origin = e.target.value.slice(0,20); });
+    document.getElementById("subjob").addEventListener("input", function(e){ draft.subjob = e.target.value.slice(0,60); updateSubHint(); });
+    document.getElementById("salary").addEventListener("change", function(e){ draft.salary = e.target.value; });
+
+    function build(){
+      if(!validate()){
+        var w = document.getElementById("warn");
+        if(w && w.scrollIntoView){ w.scrollIntoView({block:"center"}); }
+        return;
+      }
+      var p = snapshotDraft();
+      saveProfile(p);
+      showBoard(p);
+    }
+
+    document.getElementById("go").addEventListener("click", build);
+    document.getElementById("go2").addEventListener("click", build);
+
+    document.getElementById("re").addEventListener("click", function(){
+      showIntro();
+      window.scrollTo(0,0);
+    });
+
+    var saved = loadProfile();
+    if(saved){
+      draftFromProfile(saved);
+      showBoard(saved);
+      var savedTab = null;
+      try{ savedTab = sessionStorage.getItem(TAB_KEY); }catch(e){}
+      showTab(savedTab || "jobs");
+    }
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
+  /* 테스트용 (화면과 무관한 순수 계산) */
+  window.__careerDeskPlan = planFor;
+})();
+</script>
+</body>
+</html>
